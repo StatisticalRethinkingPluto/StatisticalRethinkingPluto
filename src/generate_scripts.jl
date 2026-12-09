@@ -1,10 +1,8 @@
 
-using Pkg, DrWatson
+projectdir = dirname(@__DIR__)
 
-#@quickactivate "SR2StanPluto"
-
-indir = projectdir("notebooks")
-outdir = projectdir("scripts")
+indir = joinpath(projectdir, "notebooks")
+outdir = joinpath(projectdir, "scripts")
 !isdir(outdir) && mkdir(outdir)
 
 function copy_file(

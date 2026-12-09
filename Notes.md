@@ -1,16 +1,16 @@
 
 ### Tag version notes
 
-1. git commit -m "Tag v4.0.3: changes"
-2. git tag v4.0.3
-3. git push origin master --tags
+1. git commit -m "Tag vX.Y.Z: changes"
+2. git tag vX.Y.Z
+3. git push origin main --tags
 
 ### Cloning the repository
 
 ```
 # Cd to where you would like to clone to
-$ git clone https://github.com/StatisticalRethinkingJulia/SR2StanPluto.jl SR2StanPluto
-$ cd SR2StanPluto/notebooks
+$ git clone https://github.com/goedman/StatisticalRethinkingPluto.git
+$ cd StatisticalRethinkingPluto/notebooks
 $ julia
 ```
 and in the Julia REPL:
