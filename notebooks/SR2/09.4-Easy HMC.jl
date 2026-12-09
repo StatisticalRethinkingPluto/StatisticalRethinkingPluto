@@ -8,14 +8,12 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 36f365f3-2c43-4ca4-9972-1238e55966c6
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ a9d9fd82-5466-42e8-bb5a-204a2e706462
 begin
 	using CairoMakie
-	using StanSample
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 61cca41a-cbae-11ec-2d57-a927f7018fca
@@ -82,10 +80,10 @@ model {
 
 # ╔═╡ 2d3a0411-e16f-4b7a-9b7d-0cc398f8de59
 begin
-	m8_3s = SampleModel("m8.3s", stan8_3)
-	rc8_3s = stan_sample(m8_3s; data)
-	if success(rc8_3s)
-		post8_3s_df = read_samples(m8_3s, :dataframe)
+	m8_3s = StanModel("m8.3s", stan8_3)
+	fit8_3s = stan(m8_3s, Sample(); data)
+	begin
+		post8_3s_df = posterior_df(fit8_3s)
 	end
 end;
 
@@ -93,13 +91,13 @@ end;
 md" ### Code 8.14"
 
 # ╔═╡ 706cb8f7-dfe9-4e58-98aa-fc8b313844e1
-sdf = read_summary(m8_3s)[8:12, :]
+sdf = fit_summary(fit8_3s, [:a, :b, :sigma])
 
 # ╔═╡ 3caefd4e-0b4a-45da-8e64-81381073f0c6
 plot_chains(post8_3s_df, [Symbol("a.1"), Symbol("a.2")])
 
 # ╔═╡ 3020a796-dd21-43db-87dd-921529f67d1d
-trankplot(post8_3s_df, "a.1"; n_eff=sdf[sdf.parameters .== Symbol("a[1]"), :ess][1])
+trankplot(post8_3s_df, "a.1"; n_eff=sdf[sdf.name .== "a[1]", :ESS_bulk][1])
 
 # ╔═╡ e110f6ff-e7c9-40ef-9caa-149ba2651b70
 plot_chains(post8_3s_df, [Symbol("b.1"), Symbol("b.2")])

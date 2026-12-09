@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 1af0319c-c956-40d8-a6bb-6bfef0e9959e
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ ba53534c-c088-4b75-a220-36c09b375978
 begin
@@ -17,14 +17,9 @@ begin
 
 	# Graphics related packages
 	using CairoMakie
-	
-	# Stan related packages
-	using StanSample
-	using StanQuap
 
-	# Project functions
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	# Support functions, data and CmdstanJ
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 6d8c3db8-1705-45d9-9368-02420ded1371
@@ -34,16 +29,7 @@ md" ## Chapter 4.2 A language for describing models."
 md" ##### Set page layout for notebook."
 
 # ╔═╡ 0eff3bcb-e3a8-4419-b472-a2e256e04ed3
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(5px, 5%);
-    	padding-right: max(10px, 37%);
-	}
-</style>
-"""
+notebook_layout(left = "max(5px, 5%)", right = "max(10px, 37%)")
 
 # ╔═╡ a6297992-a96d-4c7a-a335-3ac959cdca05
 md"In the book and associated R package `rethinking` statistical models are defined as illustrated below:
@@ -60,7 +46,7 @@ flist <- alist(
 
 # ╔═╡ 5209d2fc-9732-4e76-8669-773e353e545c
 md"The author of the book states: *If that (the statistical model) doesn't make much sense, good. ... you're holding the right textbook, since this book teaches you how to read and write these mathematical descriptions* (page 77).
-The Pluto notebooks in [SR2StanPluto](https://github.com/StatisticalRethinkingJulia/SR2StanPluto.jl) are intended to allow experimenting with this learning process using [Stan](https://github.com/StanJulia) and [Julia](https://julialang.org).
+The Pluto notebooks in StatisticalRethinkingPluto are intended to allow experimenting with this learning process using [Stan](https://github.com/StanJulia) and [Julia](https://julialang.org).
 In the R package `rethinking`, posterior values can be approximated by
  
 ```
@@ -76,25 +62,21 @@ or, in the second half of the book, generated using Stan by:
 # Generate a Stan model and run a simulation
 m4.32 <- ulam(flist, data=d2)
 ```
-In SR2StanPluto, R's ulam() has been replaced by StanSample.jl and typically used much earlier on than in the book."
+In StatisticalRethinkingPluto, R's ulam() has been replaced by CmdstanJ's `stan(model, Sample(); data)` and is typically used much earlier on than in the book."
 
 # ╔═╡ 64cef0ce-ba26-4368-9696-b3e1aca5767b
 md"
 !!! note
-	In general SR2StanPluto relies on and shows more details (and capabilities!) of the full Stan Language than the above mentioned `alist`s in the book. In the Julia setting, if your preference is to use something closer to the `alist`s, Turing.jl is a better alternative, e.g. see [SR2TuringPluto](https://github.com/StatisticalRethinkingJulia/SR2TuringPluto.jl).
+	In general StatisticalRethinkingPluto relies on and shows more details (and capabilities!) of the full Stan Language than the above mentioned `alist`s in the book. In the Julia setting, if your preference is to use something closer to the `alist`s, Turing.jl is a better alternative, e.g. see [SR2TuringPluto](https://github.com/StatisticalRethinkingJulia/SR2TuringPluto.jl).
 "
 
 # ╔═╡ d9e5234a-e586-402e-891f-05c88ff6d3c0
-md"A few ways to provide similar functionality to the R function `quap()` are illustrated in Stan.jl (see Notebook-Examples), i.e. using Optim.jl, using StanOptimize.jl and using StanQuap.jl.
-
-The use of Optim.jl is shown in `Intro-stan-logpdf`. This is probably the best way of obtaining MAP estimates but requires rewriting the models in `logpdf` format.
-
-The use of StanOptimize.jl is shown in `Intro-stan-optimize.jl`.
+md"CmdstanJ provides `quap(model; data, init)`, similar to the R function `quap()`: it finds the MAP with CmdStan's `optimize` method and draws from the normal approximation at that mode with CmdStan's `laplace` method.
 "
 
 # ╔═╡ ec0fcce1-26e1-432c-a968-ccc5ff3a6095
 md"
-In the code clips I have opted for a less efficient way of computing the quadratic approximation to the posterior distribution by using StanQuap.jl which uses both StanOptimize.jl and StanSample.jl. The advantage is that this way, as in the StanOptimize.jl approach, the same Stan Language model can be used and it returns both the quadratic approximation and a full SampleModel which makes comparing the two results easier.
+In the code clips the same Stan Language model is used for both `quap` and `stan(model, Sample(); ...)`, which makes comparing the quadratic approximation with the full posterior easy.
 "
 
 # ╔═╡ c301a6a8-aaa2-4cf8-a680-8c0d9ac7ea33
@@ -166,7 +148,7 @@ md"Once the Stan language model is defined, in this case stored in the Julia var
 md"1. Create a Stanmodel object:"
 
 # ╔═╡ ea4a1dd5-fa89-4e44-a2e2-c357b62d7034
-m1_1s = SampleModel("m1.1s", stan1_1);
+m1_1s = StanModel("m1.1s", stan1_1);
 
 # ╔═╡ 74c2daa5-d717-4774-809c-3f4a2d5aeb92
 md"2. Simulate the results of N repetitions of 9 tosses."
@@ -186,25 +168,23 @@ md"3. Input data in the form of a Dict"
 data = (N = N, n = n, k = k);
 
 # ╔═╡ 2b0fd8f8-47f0-48a2-ab81-247bd2e5cbb7
-md"4. Sample using stan_sample (the equivalent of `rethinking`'s ulam()."
+md"4. Sample using `stan(m, Sample(); data)` (the equivalent of `rethinking`'s ulam())."
 
 # ╔═╡ 864aa6c4-cf46-44b6-b883-73ecbf15806d
-rc1_1s = stan_sample(m1_1s; data);
+fit1_1s = stan(m1_1s, Sample(); data);
 
 # ╔═╡ f041ef25-1dbd-4c02-81db-236f6f76ec23
 md"5. Describe and check the results"
 
 # ╔═╡ f2cf4ca2-1632-4754-aa61-5aad4a3f6ccb
-if success(rc1_1s)
-	describe(m1_1s, [:lp__, :divergent__, :n_leapfrog__, :treedepth__, :theta])
-end
+fit_summary(fit1_1s, [:lp__, :divergent__, :n_leapfrog__, :treedepth__, :theta])
 
 # ╔═╡ ab18dd9a-556c-45db-9d9d-ee44118176bb
 md"6. Capture the draws in aDataFrame"
 
 # ╔═╡ f82913f0-4d8f-4021-a3c1-f031264c146d
-if success(rc1_1s)
-	post1_1s_df = read_samples(m1_1s, :dataframe)
+begin
+	post1_1s_df = posterior_df(fit1_1s)
 	model_summary(post1_1s_df, [:theta])
 end
 

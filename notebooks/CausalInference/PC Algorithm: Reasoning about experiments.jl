@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 081be249-4e6c-4d94-b2e8-044d0c7ddcae
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ 58ece6dd-a20f-4624-898a-40cae4b471e4
 begin
@@ -23,11 +23,9 @@ begin
 	using CausalInference
 
 	# Stan specific
-	using StanSample
 
 	# Project support functions
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ ad08dd09-222a-4071-92d4-38deebaf2e82
@@ -342,72 +340,72 @@ data = (N=size(df, 1), X=df.X, Y=df.Y, D=df.D, C=df.C, F=df.F);
 
 # ╔═╡ d7837ce1-2780-45ec-8645-42b83af17b1d
 let
-	global m1_0s = SampleModel("m1.0s", stan1_0)
-	global rc1_0s = stan_sample(m1_0s; data)
-	success(rc1_0s) && describe(m1_0s, [:a, :bX, :bC, :bD, :bF, :sigma])
+	global m1_0s = StanModel("m1.0s", stan1_0)
+	global fit1_0s = stan(m1_0s, Sample(); data)
+	fit_summary(fit1_0s, [:a, :bX, :bC, :bD, :bF, :sigma])
 end
 
 # ╔═╡ f264ee82-9e03-4a0c-bc4a-fbb000700de5
 let
-	global m2_0s = SampleModel("m2.0s", stan2_0)
-	global rc2_0s = stan_sample(m2_0s; data)
-	success(rc2_0s) && describe(m2_0s, [:a, :bX, :bC, :bD, :sigma])
+	global m2_0s = StanModel("m2.0s", stan2_0)
+	global fit2_0s = stan(m2_0s, Sample(); data)
+	fit_summary(fit2_0s, [:a, :bX, :bC, :bD, :sigma])
 end
 
 # ╔═╡ 0c4811f2-ad5b-47af-a74b-ff3b24185a2d
 let
-	global m3_0s = SampleModel("m3.0s", stan3_0)
-	global rc3_0s = stan_sample(m3_0s; data)
-	success(rc3_0s) && describe(m3_0s, [:a, :bX, :bC, :bF, :sigma])
+	global m3_0s = StanModel("m3.0s", stan3_0)
+	global fit3_0s = stan(m3_0s, Sample(); data)
+	fit_summary(fit3_0s, [:a, :bX, :bC, :bF, :sigma])
 end
 
 # ╔═╡ 1691a68e-e918-42b3-b067-120b6dbebc15
 let
-	global m4_0s = SampleModel("m4.0s", stan4_0)
-	global rc4_0s = stan_sample(m4_0s; data)
-	success(rc4_0s) && describe(m4_0s, [:a, :bX, :bD, :bF, :sigma])
+	global m4_0s = StanModel("m4.0s", stan4_0)
+	global fit4_0s = stan(m4_0s, Sample(); data)
+	fit_summary(fit4_0s, [:a, :bX, :bD, :bF, :sigma])
 end
 
 # ╔═╡ 6ba10a1a-b236-4dc8-af0b-ae8403f63b01
 let
-	global m5_0s = SampleModel("m5.0s", stan5_0)
-	global rc5_0s = stan_sample(m5_0s; data)
-	success(rc5_0s) && describe(m5_0s, [:a, :bX, :sigma])
+	global m5_0s = StanModel("m5.0s", stan5_0)
+	global fit5_0s = stan(m5_0s, Sample(); data)
+	fit_summary(fit5_0s, [:a, :bX, :sigma])
 end
 
 # ╔═╡ 10b5c613-5694-425c-bfc2-8112aa708cef
-if success(rc1_0s)
-	post1_0s_df = read_samples(m1_0s, :dataframe)
+begin
+	post1_0s_df = posterior_df(fit1_0s)
 	ms1_0s = model_summary(post1_0s_df, [:a, :bX, :bC, :bD, :bF, :sigma])
 end
 
 # ╔═╡ 405f665b-635f-4436-93cb-1c205aa1c52d
-if success(rc2_0s)
-	post2_0s_df = read_samples(m2_0s, :dataframe)
+begin
+	post2_0s_df = posterior_df(fit2_0s)
 	ms2_0s = model_summary(post2_0s_df, [:a, :bX, :bC, :bD, :sigma])
 end
 
 # ╔═╡ e6616c30-f5b8-4dd9-bdcf-578cabf0369f
-if success(rc3_0s)
-	post3_0s_df = read_samples(m3_0s, :dataframe)
+begin
+	post3_0s_df = posterior_df(fit3_0s)
 	ms3_0s = model_summary(post3_0s_df, [:a, :bX, :bC, :bF, :sigma])
 end
 
 # ╔═╡ a954b58d-95b9-4ac0-8962-09ac9fe42f50
-if success(rc4_0s)
-	post4_0s_df = read_samples(m4_0s, :dataframe)
+begin
+	post4_0s_df = posterior_df(fit4_0s)
 	ms4_0s = model_summary(post4_0s_df, [:a, :bX, :bD, :bF, :sigma])
 end
 
 # ╔═╡ 3f63885a-6848-4aa2-a4ba-62ade75d6e58
-if success(rc5_0s)
-	post5_0s_df = read_samples(m5_0s, :dataframe)
+begin
+	post5_0s_df = posterior_df(fit5_0s)
 	ms5_0s = model_summary(post5_0s_df, [:a, :bX, :sigma])
 end
 
 # ╔═╡ 33f8e94c-8cb6-4c25-af40-a0ae73dcb29b
-if success(rc1_0s) && success(rc2_0s)
-	(s1, f1) = plot_model_coef([m1_0s, m2_0s, m3_0s, m4_0s, m5_0s], [:a, :bX, :bC, :bD, :bF, :sigma])
+begin
+	(s1, f1) = plot_model_coef([fit1_0s, fit2_0s, fit3_0s, fit4_0s, fit5_0s], [:a, :bX, :bC, :bD, :bF, :sigma])
 	f1
 end
 

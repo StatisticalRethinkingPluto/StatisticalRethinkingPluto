@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 2e717b02-0290-49e3-9f67-70f73d760b10
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ d65dd2b2-fc58-11ea-2300-4db47ec9a789
 begin
@@ -26,12 +26,9 @@ begin
 	using GraphViz
 
 	# Stan specific
-	using StanQuap
-	using StanSample
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 645d4df3-af64-489b-b2b0-e710d8917680
@@ -92,15 +89,15 @@ stan5_0 = "
 
 # ╔═╡ cb260a55-1eea-4d4a-930e-547820e2bac6
 let
-	global m5_0s = SampleModel("m5.0s", stan5_0)
+	global m5_0s = StanModel("m5.0s", stan5_0)
 	data = Dict("N" => size(waffles, 1), "D" => waffles.Divorce, "W" => waffles.Whpm)
-	global rc5_0s = stan_sample(m5_0s; data)
-	success(rc5_0s) && describe(m5_0s, [:a, :bW, :sigma])
+	global fit5_0s = stan(m5_0s, Sample(); data)
+	fit_summary(fit5_0s, [:a, :bW, :sigma])
 end
 
 # ╔═╡ 63fbfe5a-5c5e-4dc8-aeca-742f017f105b
-if success(rc5_0s)
-	post5_0s_df = read_samples(m5_0s, :dataframe)
+begin
+	post5_0s_df = posterior_df(fit5_0s)
 	ms5_0s = model_summary(post5_0s_df, [:a, :bW, :sigma])
 end
 
@@ -116,7 +113,7 @@ let
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1]; xlabel="WaffleHouses per million", ylabel="Divorce rate", title="Figure 5.1")
 	x_range = 0:0.1:50
-	lines!(x_range, ms5_0s[:a, :mean] .+ ms5_0s[:bW, :mean] .* x_range)
+	lines!(x_range, summary_value(ms5_0s, :a, :mean) .+ summary_value(ms5_0s, :bW, :mean) .* x_range)
 	res = link(post5_0s_df, (r, x) -> r.a + r.bW * x, x_range)
 	res = hcat(res...)
 	m, l, u = estimparam(res)
@@ -160,19 +157,19 @@ stan5_1_1 = "
 md" #### Julia code snippet 5.3-4"
 
 # ╔═╡ d670aefa-fc58-11ea-1c56-4bfb66e1cab2
-md" ## Define the SampleModel, etc."
+md" ## Define the StanModel, etc."
 
 # ╔═╡ d67e0602-fc58-11ea-3a27-31d03e1c2318
 let
-	global m5_1_1s = SampleModel("m5.1.1s", stan5_1_1)
+	global m5_1_1s = StanModel("m5.1.1s", stan5_1_1)
 	data = Dict("N" => size(waffles, 1), "A" => waffles.MedianAgeMarriage_s)
-	global rc5_1_1s = stan_sample(m5_1_1s; data)
-	success(rc5_1_1s) && describe(m5_1_1s, [:a, :bA, :sigma])
+	global fit5_1_1s = stan(m5_1_1s, Sample(); data)
+	fit_summary(fit5_1_1s, [:a, :bA, :sigma])
 end
 
 # ╔═╡ a4a9351a-01c6-11eb-28d0-71f8fb243719
-if success(rc5_1_1s)
-	priors5_1_1s_df = read_samples(m5_1_1s, :dataframe)
+begin
+	priors5_1_1s_df = posterior_df(fit5_1_1s)
 	ms5_1_1s = model_summary(priors5_1_1s_df, [:a, :bA, :sigma])
 end
 
@@ -225,15 +222,15 @@ stan5_1 = "
 
 # ╔═╡ 81d7ce22-15af-4c3e-a361-49b191f8d63d
 let
-	global m5_1s = SampleModel("m5.1s", stan5_1)
+	global m5_1s = StanModel("m5.1s", stan5_1)
 	data = Dict("N" => size(waffles, 1), "D" => waffles.Divorce_s, "A" => waffles.MedianAgeMarriage_s)
-	global rc5_1s = stan_sample(m5_1s; data)
-	success(rc5_1s) && describe(m5_1s, [:a, :bA, :sigma])
+	global fit5_1s = stan(m5_1s, Sample(); data)
+	fit_summary(fit5_1s, [:a, :bA, :sigma])
 end
 
 # ╔═╡ 59a4d93b-90e3-4bc3-8e75-4a7b04b85b67
-if success(rc5_1s)
-	post5_1s_df = read_samples(m5_1s, :dataframe)
+begin
+	post5_1s_df = posterior_df(fit5_1s)
 	ms5_1s = model_summary(post5_1s_df, [:a, :bA, :sigma])
 end
 
@@ -283,15 +280,15 @@ stan5_2 = "
 
 # ╔═╡ cecfbf01-7997-49cc-bb67-75eb611f2cf9
 let
-	global m5_2s = SampleModel("m5.2s", stan5_2)
+	global m5_2s = StanModel("m5.2s", stan5_2)
 	data = Dict("N" => size(waffles, 1), "D" => waffles.Divorce_s, "M" => waffles.Marriage_s)
-	global rc5_2s = stan_sample(m5_2s; data)
-	success(rc5_2s) && describe(m5_2s, [:a, :bM, :sigma])
+	global fit5_2s = stan(m5_2s, Sample(); data)
+	fit_summary(fit5_2s, [:a, :bM, :sigma])
 end
 
 # ╔═╡ 7eb5f4bb-345a-42da-b2d6-e5407af2a663
-if success(rc5_2s)
-	post5_2s_df = read_samples(m5_2s, :dataframe)
+begin
+	post5_2s_df = posterior_df(fit5_2s)
 	ms5_2s = model_summary(post5_2s_df, [:a, :bM, :sigma])
 end
 
@@ -316,7 +313,7 @@ let
 		local yi = post5_2s_df[i, :a] .+ post5_2s_df[i, :bM] .* xi
 		lines!(xi, yi, color=:lightgrey)
 	end
-	lines!(xi, ms5_2s[:a, :mean] .+ ms5_2s[:bM, :mean] .* xi; color=:darkred)
+	lines!(xi, summary_value(ms5_2s, :a, :mean) .+ summary_value(ms5_2s, :bM, :mean) .* xi; color=:darkred)
 	scatter!(waffles[:, :Marriage_s], waffles[!, :Divorce_s], color=:darkblue)
 
 	xi = -2.5:0.1:3.0
@@ -337,7 +334,7 @@ let
 		local yi = mean(post5_1s_df[i, :a]) .+ post5_1s_df[i, :bA] .* xi
 		lines!(xi, yi, color=:lightgrey)
 	end
-	lines!(xi, ms5_1s[:a, :mean] .+ ms5_1s[:bA, :mean] .* xi; color=:darkred)
+	lines!(xi, summary_value(ms5_1s, :a, :mean) .+ summary_value(ms5_1s, :bA, :mean) .* xi; color=:darkred)
 	scatter!(waffles[:, :MedianAgeMarriage_s], waffles[!, :Divorce_s], color=:darkblue)
 
 	f
@@ -453,15 +450,15 @@ model {
 
 # ╔═╡ 7fb18290-fde1-418b-8908-a8dbcc1a695b
 let
-	global m5_3s = SampleModel("m5.3s", stan5_3)
+	global m5_3s = StanModel("m5.3s", stan5_3)
 	data = (N=size(waffles, 1), M=waffles.Marriage_s, A=waffles.MedianAgeMarriage_s, D=waffles.Divorce_s)
-	global rc5_3s = stan_sample(m5_3s; data)
-	success(rc5_3s) && describe(m5_3s, [:a, :bM, :bA, :sigma])
+	global fit5_3s = stan(m5_3s, Sample(); data)
+	fit_summary(fit5_3s, [:a, :bM, :bA, :sigma])
 end
 
 # ╔═╡ f8cfbdd8-eb5e-421f-8996-afac58117146
-if success(rc5_3s)
-	post5_3s_df = read_samples(m5_3s, :dataframe)
+begin
+	post5_3s_df = posterior_df(fit5_3s)
 	ms5_3s = model_summary(post5_3s_df, [:a, :bA, :bM, :sigma])
 end
 
@@ -475,8 +472,8 @@ Once we know median age at marriage (A) for a State, there is limited or no addi
 "
 
 # ╔═╡ b36f2e78-2231-408b-844c-c4e237bae57d
-if success(rc5_1s) && success(rc5_2s) && success(rc5_3s) 
-	(s1, f1) = plot_model_coef([m5_1s, m5_2s, m5_3s], [:bA, :bM, :sigma]; 
+begin
+	(s1, f1) = plot_model_coef([fit5_1s, fit5_2s, fit5_3s], [:bA, :bM, :sigma]; 
 		title="Comparison of coefficient bA and bM locations and ranges for models m5_1s, m5_2s and m5_3s.")
 	f1
 end
@@ -526,15 +523,15 @@ model {
 
 # ╔═╡ 992d5d6e-f79a-479f-b88e-fcc068eb8dfb
 let
-	global m5_4s = SampleModel("m5.4s", stan5_4)
+	global m5_4s = StanModel("m5.4s", stan5_4)
 	data = (N=size(waffles, 1), M=waffles.Marriage_s, A=waffles.MedianAgeMarriage_s)
-	global rc5_4s = stan_sample(m5_4s; data)
-	success(rc5_4s) && describe(m5_4s, [:a, :bAM, :sigma])
+	global fit5_4s = stan(m5_4s, Sample(); data)
+	fit_summary(fit5_4s, [:a, :bAM, :sigma])
 end
 
 # ╔═╡ e131d3bd-c6fa-4be8-abc1-67efc71d33ec
-if success(rc5_4s)
-	post5_4s_df = read_samples(m5_4s, :dataframe)
+begin
+	post5_4s_df = posterior_df(fit5_4s)
 	ms5_4s = model_summary(post5_4s_df, [:a, :bAM, :sigma])
 end
 
@@ -561,15 +558,15 @@ model {
 
 # ╔═╡ 2ca01ad9-862c-4b79-a876-6ea20a86a6af
 let
-	global m5_5s = SampleModel("m5.5s", stan5_5)
+	global m5_5s = StanModel("m5.5s", stan5_5)
 	data = (N=size(waffles, 1), M=waffles.Marriage_s, A=waffles.MedianAgeMarriage_s)
-	global rc5_5s = stan_sample(m5_5s; data)
-	success(rc5_5s) && describe(m5_5s, [:a, :bMA, :sigma])
+	global fit5_5s = stan(m5_5s, Sample(); data)
+	fit_summary(fit5_5s, [:a, :bMA, :sigma])
 end
 
 # ╔═╡ 4bef1e16-fe09-40af-a2a4-312e8c4f0dd6
-if success(rc5_5s)
-	post5_5s_df = read_samples(m5_5s, :dataframe)
+begin
+	post5_5s_df = posterior_df(fit5_5s)
 	ms5_5s = model_summary(post5_5s_df, [:a, :bMA, :sigma])
 end
 
@@ -614,15 +611,15 @@ model {
 
 # ╔═╡ b5dae0aa-63fd-4904-9e9f-7c33274ece3b
 let
-	global m5_5as = SampleModel("m5.5as", stan5_5a)
+	global m5_5as = StanModel("m5.5as", stan5_5a)
 	data = (N=size(res_df, 1), M_res=res_df.AM_res, D=res_df.D)
-	global rc5_5as = stan_sample(m5_5as; data)
-	success(rc5_5as) && describe(m5_5as, [:a, :b, :sigma])
+	global fit5_5as = stan(m5_5as, Sample(); data)
+	fit_summary(fit5_5as, [:a, :b, :sigma])
 end
 
 # ╔═╡ daa93aeb-2419-4bf9-80e9-d96d10eaed34
-if success(rc5_5as)
-	post5_5as_df = read_samples(m5_5as, :dataframe)
+begin
+	post5_5as_df = posterior_df(fit5_5as)
 	ms5_5as = model_summary(post5_5as_df, [:a, :b, :sigma])
 end
 
@@ -649,15 +646,15 @@ model {
 
 # ╔═╡ c8c72e7e-aa05-40be-a0f0-f0f8928a7197
 let
-	global m5_5bs = SampleModel("m5.5bs", stan5_5b)
+	global m5_5bs = StanModel("m5.5bs", stan5_5b)
 	data = (N=size(res_df, 1), MA_res=res_df.MA_res, D=res_df.D)
-	global rc5_5bs = stan_sample(m5_5bs; data)
-	success(rc5_5bs) && describe(m5_5bs, [:a, :b, :sigma])
+	global fit5_5bs = stan(m5_5bs, Sample(); data)
+	fit_summary(fit5_5bs, [:a, :b, :sigma])
 end
 
 # ╔═╡ 33c7351d-a175-4f8b-8ab5-c6b4535a538a
-if success(rc5_5bs)
-	post5_5bs_df = read_samples(m5_5bs, :dataframe)
+begin
+	post5_5bs_df = posterior_df(fit5_5bs)
 	ms5_5bs = model_summary(post5_5bs_df, [:a, :b, :sigma])
 end
 
@@ -693,7 +690,7 @@ let
 		end
 	end
 	x_range = -2:0.1:2
-	lines!(x_range, ms5_5as[:a, :mean] .+ ms5_5as[:b, :mean] .* x_range)
+	lines!(x_range, summary_value(ms5_5as, :a, :mean) .+ summary_value(ms5_5as, :b, :mean) .* x_range)
 	res = link(post5_5as_df, (r, x) -> r.a + r.b * x, x_range)
 	res = hcat(res...)
 	m, l, u = estimparam(res)
@@ -726,7 +723,7 @@ let
 		end
 	end
 	x_range = -2:0.1:3
-	lines!(x_range, ms5_5bs[:a, :mean] .+ ms5_5bs[:b, :mean] .* x_range)
+	lines!(x_range, summary_value(ms5_5bs, :a, :mean) .+ summary_value(ms5_5bs, :b, :mean) .* x_range)
 	res = link(post5_5bs_df, (r, x) -> r.a + r.b * x, x_range)
 	res = hcat(res...)
 	m, l, u = estimparam(res)
@@ -822,14 +819,14 @@ model {
 begin
 	data = (N = size(dfAMD, 1), D = waffles.Divorce_s, M = waffles.Marriage_s,
 		A = waffles.MedianAgeMarriage_s)
-	global m5_3_As = SampleModel("m5.3_A", stan5_3_A)
-	global rc5_3_As = stan_sample(m5_3_As; data)
-	success(rc5_3_As) && describe(m5_3_As, [:a, :bA, :bM, :sigma, :aM, :bAM, :sigma_M])
+	global m5_3_As = StanModel("m5.3_A", stan5_3_A)
+	global fit5_3_As = stan(m5_3_As, Sample(); data)
+	fit_summary(fit5_3_As, [:a, :bA, :bM, :sigma, :aM, :bAM, :sigma_M])
 end
 
 # ╔═╡ 0005da9e-5b05-4bf4-9597-d94dcdb38956
-if success(rc5_3_As)
-	post5_3_As_df = read_samples(m5_3_As, :dataframe)
+begin
+	post5_3_As_df = posterior_df(fit5_3_As)
 	ms5_3_As = model_summary(post5_3_As_df, [:a, :bA, :bM, :sigma, :aM, :bAM, :sigma_M])
 end
 

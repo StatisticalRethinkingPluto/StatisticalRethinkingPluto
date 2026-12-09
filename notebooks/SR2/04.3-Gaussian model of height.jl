@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ c80881ad-605b-40fc-a492-d253fef966c8
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ ba53534c-c088-4b75-a220-36c09b375978
 begin
@@ -19,12 +19,11 @@ begin
 	using CairoMakie
 	
 	# Stan related packages
-	using StanSample
-	using StanQuap
+	using MCMCChains
+	using MonteCarloMeasurements: Particles
 
-	# Project functions
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	# Support functions, data and CmdstanJ
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 00d5774b-5ef0-4d01-b21d-1749beec466a
@@ -34,16 +33,7 @@ md" ## Chapter 4.3 Gaussian model of height."
 md" ##### Set page layout for notebook."
 
 # ╔═╡ da00c7fe-43ff-4e3a-ab43-0dfd9444f779
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(80px, 0%);
-    	padding-right: max(200px, 38%);
-	}
-</style>
-"""
+notebook_layout(left = "max(80px, 0%)", right = "max(200px, 38%)")
 
 # ╔═╡ 0f2f43f6-d3f6-43aa-9624-d2be810a261b
 md" #### Julia code snippet 4.7"
@@ -156,16 +146,18 @@ model {
 let
 	data = (N = length(d2.height), height = d2.height)
 	init = (mu = 180.0, sigma = 10.0)
-	global q4_1s, m4_1s, o4_1s = stan_quap("m4.1s", stan4_1; data, init);
-	
-	if q4_1s.converged  
-	  quap4_1s_df = sample(q4_1s)          # DataFrame with samples
+	global m4_1s = StanModel("m4.1s", stan4_1)
+	global q4_1s = quap(m4_1s; data, init)
+	global fit4_1s = stan(m4_1s, Sample(); data, init)    # NUTS, for comparison
+
+	if q4_1s.converged
+	  quap4_1s_df = posterior_df(q4_1s)   # DataFrame with samples
 	  model_summary(quap4_1s_df, [:mu, :sigma])
 	end
 end
 
 # ╔═╡ e88b889a-ef7a-42ac-8626-59e4f72dd8df
-post4_1s = read_samples(m4_1s, :dataframe)
+post4_1s = posterior_df(fit4_1s)
 
 # ╔═╡ 77ae1357-ccee-4eb3-88c8-573582aa451b
 let
@@ -364,17 +356,15 @@ model {
 # ╔═╡ 29bbfb0d-05b0-4ef2-8548-709cf188b26f
 let
 	data = (N = length(d2.height), height=d2.height)
-    global m4_1_1s = SampleModel("m4_1s", m4_1_1)
-    global rc4_1_1s = stan_sample(m4_1_1s; data)
+    global m4_1_1s = StanModel("m4_1s", m4_1_1)
+    global fit4_1_1s = stan(m4_1_1s, Sample(); data)
 end;
 
 # ╔═╡ 3a08dde3-221c-428b-b532-ba21b4e00c7b
 md" #### Julia code snippet 4.28"
 
 # ╔═╡ 5e6b8c7b-b032-46a5-b26e-190dda659ea8
-if success(rc4_1_1s)
-    chns4_1_1s = read_samples(m4_1_1s, :mcmcchains)
-end
+chns4_1_1s = Chains(fit4_1_1s)
 
 # ╔═╡ 39d63830-404b-4b38-a5d0-22028260a064
 md" #### Julia code snippet 4.29"
@@ -389,10 +379,8 @@ md" #### Julia code snippet 4.30"
 let
 	data = (N=length(d2.height), height=d2.height)
     init = (mu=mean(d2.height), sigma=std(d2.height))
-    rc4_1_2s = stan_sample(m4_1_1s; data, init)
-    if success(rc4_1_2s)
-        chns4_1_2s = read_samples(m4_1_1s, :mcmcchains)
-    end
+    fit4_1_2s = stan(m4_1_1s, Sample(); data, init)
+    chns4_1_2s = Chains(fit4_1_2s)
 end
 
 # ╔═╡ fa1037ef-d681-4cf3-9a78-2fd630d5e4c2
@@ -422,22 +410,22 @@ model {
 let
     data = Dict(:N => length(d2.height), :h => d2.height)
     init = Dict(:mu => 180.0, :sigma => 50.0)
-    global q4_2s, m4_2s, _ = stan_quap("m4.2s", stan4_2; data, init)
-    if !isnothing(m4_2s)
-        global post4_2s_df = read_samples(m4_2s, :dataframe)
-        part4_2s = read_samples(m4_2s, :particles)
-    end
+    m4_2s = StanModel("m4.2s", stan4_2)
+    global q4_2s = quap(m4_2s; data, init)
+    global fit4_2s = stan(m4_2s, Sample(); data, init)
+    global post4_2s_df = posterior_df(fit4_2s)
+    part4_2s = map(Particles, stan_variables(fit4_2s))
 end
 
 # ╔═╡ 9b024975-82a4-47c8-88e9-d12c84388ef0
-if !isnothing(q4_2s)
-    quap4_2s_df = sample(q4_2s)
+begin
+    quap4_2s_df = posterior_df(q4_2s)
     model_summary(quap4_2s_df, [:mu, :sigma])
 end
 
 # ╔═╡ a7ab6549-5318-4cd1-8905-697718ac33c8
 begin
-    chns4_2s = read_samples(m4_2s, :mcmcchains)
+    chns4_2s = Chains(fit4_2s)
     describe(chns4_2s; q=[0.055, 0.945])
 end
 

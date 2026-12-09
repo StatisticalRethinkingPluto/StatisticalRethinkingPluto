@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 433031b8-424d-429e-9b5c-5d1c4faeea67
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ f115095c-2762-44d1-882e-e3ee1f02640b
 begin
@@ -25,12 +25,9 @@ begin
 
 	# Stan specific
 	using SplitApplyCombine
-	using StanSample
-	using StanQuap
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir, create_observation_matrix
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 969d4bb6-0a0b-4540-b125-90be7b5779a7
@@ -108,15 +105,17 @@ generated quantities{
 ";
 
 # ╔═╡ 17889d4d-04f9-4b3f-8d93-8524e1bb15f7
-md" ##### Quick check if results from StanQuap's MAP estimates are in line with R"
+md" ##### Quick check if the MAP estimates from `quap` are in line with R"
 
 # ╔═╡ bdf0c993-5eee-480d-928b-40212180a6d0
 let
 	N = size(df, 1)
 	data = (N = N, brain_std = df.brain_s, mass_std = df.mass_s)
 	init = (a = 0.0, b = zeros(1), sigma = 2)
-	global q7_1c, m7_1c, o7_1c = stan_quap("m7.1s", stan7_1; data, init)
-	mean.([o7_1c.optim[v] for v in Symbol.(["a", "b.1", "log_sigma"])])
+	m7_1c = StanModel("m7.1s", stan7_1)
+	global q7_1c = quap(m7_1c; data, init)
+	global fit7_1c = stan(m7_1c, Sample(); data, init)
+	[q7_1c.coef.a, q7_1c.coef.b[1], q7_1c.coef.log_sigma]
 end
 
 # ╔═╡ 9e9cdf8b-51ee-4544-854e-a74c7a4cd6bf
@@ -126,7 +125,7 @@ q7_1c
 md" R:  0.5285431  0.1671091 -1.7067065"
 
 # ╔═╡ cb5c5048-9d7a-4a4f-9ad0-01dd633a439e
-ndf = read_samples(m7_1c, :nesteddataframe)
+ndf = DataFrame(fit7_1c; nested = true)
 
 # ╔═╡ c25cf2bd-bef7-4edb-a139-3ff692c7735e
 [mean(ndf.a), mean(ndf.b), mean(ndf.mu)]
@@ -169,15 +168,17 @@ let
 	N = size(df, 1)
 	data = (N = N, brain_std = df.brain_s, mass_std = df.mass_s)
 	init = (a = 0.0, b = zeros(2), sigma = 2)
-	global q7_2c, m7_2c, o7_2c = stan_quap("m7.2s", stan7_2; data, init)
-	mean.([o7_2c.optim[v] for v in Symbol.(["a", "b.1", "b.2", "log_sigma"])])
+	m7_2c = StanModel("m7.2s", stan7_2)
+	global q7_2c = quap(m7_2c; data, init)
+	global fit7_2c = stan(m7_2c, Sample(); data, init)
+	[q7_2c.coef.a, q7_2c.coef.b..., q7_2c.coef.log_sigma]
 end
 
 # ╔═╡ 6f7da2ec-fd9d-4479-874f-39e3129064d6
 q7_2c
 
 # ╔═╡ 84b08ed3-f571-41d0-aaee-6b32273826e2
-ndf2 = read_samples(m7_2c, :nesteddataframe)
+ndf2 = DataFrame(fit7_2c; nested = true)
 
 # ╔═╡ 146bba10-8e10-46ca-b111-e7321cd97760
 [mean(ndf2.a), mean(ndf2.b), mean(ndf2.mu)]
@@ -325,8 +326,8 @@ let
 		init = (a = 0.0, bA = ones(k), sigma = 2)
 		mu_range = LinRange(minimum(df.mass_s), maximum(df.mass_s), 100)
 
-		q7, m7, o7 = stan_quap("m", models[k]; data, init)
-		ndf1 = read_samples(m7, :nesteddataframe)
+		fit7 = stan(StanModel("m7_$k", models[k]), Sample(); data, init)
+		ndf1 = DataFrame(fit7; nested = true)
 		dft = DataFrame(m=df.mass_s, b = mean(ndf1.mu), u=mean(ndf1.mu) .+ std(ndf1.mu), 
 			l=mean(ndf1.mu) .- std(ndf1.mu))
 		sort!(dft, :m)
@@ -352,11 +353,11 @@ let
 	N = size(df, 1)
 	data = (N = N, brain_std = df.brain_s, mass_std = df.mass_s)
 	init = (a = 0.0, bA = ones(k), sigma = 2)
-	q7, m7, o7 = stan_quap("m", models[k]; data, init)
+	fit7 = stan(StanModel("m7_$k", models[k]), Sample(); data, init)
 	global mu_range3 = LinRange(minimum(df.mass_s), maximum(df.mass_s), 5)
 	global mu_rv3 = [mu_range3 .^ i for i in 1:k]
 	global mu_rvc3 = combinedims(mu_rv3)
-	global ndf3 = read_samples(m7, :nesteddataframe)
+	global ndf3 = DataFrame(fit7; nested = true)
 	global res3 = link(ndf3, (r, x) -> r.a .+ dot(r.b, mu_rvc3[x, :]), 1:length(mu_range3))
 	global res3a = combinedims(res3)
 	global m3, l3, u3 = estimparam(res3a)
@@ -427,9 +428,9 @@ let
 		mass_steps4[j, :] = [mass_steps[j]^i for i in 1:k]
 	end
 	data = (N = N, K=k, L=l, brain = df.brain_s, mass = mass4, mass_steps=mass_steps4)
-	sm = SampleModel("m7_7", stan7_7)
-	rc = stan_sample(sm; data)
-	global ndf4 = read_samples(sm, :nesteddataframe)
+	sm = StanModel("m7_7", stan7_7)
+	res = stan(sm, Sample(); data)
+	global ndf4 = DataFrame(res; nested = true)
 	
 	global mu_rv4 = [mass_steps .^ i for i in 1:k]
 	global mu_rvc4 = combinedims(mu_rv4)
@@ -494,9 +495,9 @@ let
 			mass_steps5[j, :] = [mass_steps[j]^i for i in 1:k]
 		end
 		data = (N = N, K=k, L=l, brain = df.brain_s, mass = mass5, mass_steps=mass_steps5)
-		sm = SampleModel("m7_7", stan7_7)
-		rc = stan_sample(sm; data)
-		global ndf5 = read_samples(sm, :nesteddataframe)
+		sm = StanModel("m7_7", stan7_7)
+		res = stan(sm, Sample(); data)
+		global ndf5 = DataFrame(res; nested = true)
 		dft = DataFrame(m=df.mass_s, b = mean(ndf5.mu), u=mean(ndf5.mu) .+ std(ndf5.mu), 
 			l=mean(ndf5.mu) .- std(ndf5.mu))
 		dft = DataFrame(m=mass_steps, b = mean(ndf5.brain_pred), 

@@ -55,7 +55,7 @@ julia> Pluto.run()
 
 ## Usage details
 
-All "rethinking" data files are stored and maintained in StatisticalRethinking.jl and can be accessed via `sr_datadir(...)`. See `notebooks/00-Preface.jl` for an example.
+The "rethinking" data files the notebooks use are stored in StatisticalRethinkingPlutoSupport.jl and can be accessed via `sr_datadir(...)`. See `notebooks/00-Preface.jl` for an example.
 
 By default `read_samples(m5_1s)` returns a StanTable with the results. In general
 it is safer to specify the desired format, i.e. `read_samples(m5_1s, :table)` as

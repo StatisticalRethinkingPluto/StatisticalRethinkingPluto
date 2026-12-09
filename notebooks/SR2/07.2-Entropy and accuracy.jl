@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 433031b8-424d-429e-9b5c-5d1c4faeea67
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ f115095c-2762-44d1-882e-e3ee1f02640b
 begin
@@ -24,11 +24,9 @@ begin
 	# Stan specific
 	using ParetoSmoothedImportanceSampling
 	using SplitApplyCombine
-	using StanSample
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir, create_observation_matrix, lppd, sim_train_test, logprob as sr_logprob
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 969d4bb6-0a0b-4540-b125-90be7b5779a7
@@ -256,14 +254,14 @@ let
 		# `sigma` should really be `exp(log_sigma)`!
 		
 		if K < 6
-			m7_2s = SampleModel("m7.2s", stan7_2)
+			m7_2s = StanModel("m7.2s", stan7_2)
 		else
-			m7_2s = SampleModel("m7.2s", stan7_6)
+			m7_2s = StanModel("m7.2s", stan7_6)
 		end
-		rc7_2s = stan_sample(m7_2s; data=data)
+		fit7_2s = stan(m7_2s, Sample(); data=data)
 
-		if success(rc7_2s)
-			global ndf7_2s = read_samples(m7_2s, :nesteddataframe)
+		begin
+			global ndf7_2s = DataFrame(fit7_2s; nested = true)
 		end
 
 		global log_lik = hcat(ndf7_2s.log_lik...)'
@@ -289,7 +287,7 @@ lppd_res[1, :]
 md"
 !!! note
 
-	Take a look at these runs using `psisloo()` from PSIS.jl. This is explained later in chapter 7.
+	Take a look at these runs using `psisloo()` from ParetoSmoothedImportanceSampling.jl. This is explained later in chapter 7.
 "
 
 # ╔═╡ 6466752e-754d-4ea3-b6d0-8b9a4a7936d8
@@ -354,7 +352,7 @@ generated quantities {
 
 # ╔═╡ dfddb1a4-dea5-49e8-8414-257b3def29d5
 begin
-	m7_9s = SampleModel("m7.9s", stan7_9)
+	m7_9s = StanModel("m7.9s", stan7_9)
 end;
 
 # ╔═╡ ea8ff089-0b55-46fd-8a9d-255c2bdd051a
@@ -381,7 +379,7 @@ function logprob2(ndf::DataFrame, x::Matrix, obs::Vector, k)
 end
 
 # ╔═╡ ef9f93c1-6636-4882-bfa9-e3293049adb1
-# Same simulation as `sim_train_test` in StatisticalRethinking, but it also
+# Same simulation as `sim_train_test` in StatisticalRethinkingPlutoSupport, but it also
 # returns the outcomes of the test set: (y_train, x_train, y_test, x_test).
 function sim_train_test_split(; N=20, K=5, rho=[0.15, -0.4])
     n_dim = max(1 + length(rho), K + 1)
@@ -400,6 +398,7 @@ end
 # ╔═╡ d794c3d4-2410-4b4b-a63f-ce23fd18a676
 let
 	global res7_9 = Vector{NamedTuple}(undef, length(Ns))
+	last_fit = nothing
 	for (ind, N) in enumerate(Ns)
 		dev_is = fill(NaN, L, K)
 		dev_os = fill(NaN, L, K)
@@ -408,9 +407,9 @@ let
 			y, x_train, y_test, x_test = sim_train_test_split(; N, K, rho)
 			for j in 1:K
 				data = (N = N, K = j, y = y, x = x_train[:, 1:j])
-				rc7_9s = stan_sample(m7_9s; data)
-				if success(rc7_9s)
-					ndf = read_samples(m7_9s, :nesteddataframe)
+				last_fit = stan(m7_9s, Sample(); data)
+				begin
+					ndf = DataFrame(last_fit; nested = true)
 					dev_is[i, j] = -2sum(lppd(logprob2(ndf, x_train, y, j)))
 					dev_os[i, j] = -2sum(lppd(logprob2(ndf, x_test, y_test, j)))
 				end
@@ -423,7 +422,7 @@ let
 			std_dev_os = std(dev_os, dims=1)
 		)
 	end
-	global ndf7_9s = read_samples(m7_9s, :nesteddataframe)
+	global ndf7_9s = DataFrame(last_fit; nested = true)
 end;
 
 # ╔═╡ bafa8585-2c95-4730-ad78-f338113dd624
@@ -464,15 +463,15 @@ begin
 	devs = Vector{Float64}(undef, 2)
 	y, x_train, y_test, x_test = sim_train_test_split(; N=20, K=5, rho)
 	data = (N = size(x_train, 1), K = size(x_train, 2), y = y, x = x_train)
-	rc7_9s = stan_sample(m7_9s; data)
-	if success(rc7_9s)
+	fit7_9s = stan(m7_9s, Sample(); data)
+	begin
 
-		# use StatisticalRethinking `logprob()`
+		# use `logprob()` from StatisticalRethinkingPlutoSupport
 
-		post7_9s_df = read_samples(m7_9s, :dataframe)
-		lp_train = sr_logprob(post7_9s_df, x_train, y, data.K)
+		post7_9s_df = posterior_df(fit7_9s)
+		lp_train = logprob(post7_9s_df, x_train, y, data.K)
 		devs[1] = -2sum(lppd(lp_train))
-		lp_test = sr_logprob(post7_9s_df, x_test, y_test, data.K)
+		lp_test = logprob(post7_9s_df, x_test, y_test, data.K)
 		devs[2] = -2sum(lppd(lp_test))
 	end
 end;
@@ -481,14 +480,14 @@ end;
 devs
 
 # ╔═╡ 00ceebf6-64f4-4121-8c85-fc45ae3b5ad3
-if success(rc7_9s)
-	ndf = read_samples(m7_9s, :nesteddataframe)
+begin
+	ndf = DataFrame(fit7_9s; nested = true)
 	ll = hcat(ndf.log_lik...)
 	waic(ll; log_lik="log_lik")
 end
 
 # ╔═╡ a679d81e-c4f4-41e6-8e78-dcf46f392913
-if success(rc7_9s)
+begin
 	loo7_9s, loos7_9s, pk7_9s = psisloo(ll)
 	-2loo7_9s
 end
@@ -496,9 +495,9 @@ end
 # ╔═╡ acc7b3af-2e02-4879-9033-61cb26cec136
 # Use `generated quantities`
 
-if success(rc7_9s)
-	nt7_9s = read_samples(m7_9s, :namedtuple)
-	-2sum(lppd(nt7_9s.log_lik'))
+begin
+	nt7_9s = stan_variables(fit7_9s)
+	-2sum(lppd(nt7_9s.log_lik))      # draws × N
 end
 
 # ╔═╡ 434f8823-ce55-4849-b630-7f8d646ef57d

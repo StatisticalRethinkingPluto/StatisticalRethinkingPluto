@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ afab9c0a-401d-465a-9cd8-55330a4a6ce4
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ 772eeae8-c5f8-11ee-2f4c-390f6136f2d1
 begin
@@ -17,8 +17,7 @@ begin
 	
 	using CairoMakie
 	
-	using StanSample
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 0df948dd-785b-4807-b995-edc3405b1e9e
@@ -74,10 +73,10 @@ end;
 
 # ╔═╡ db1c234e-646e-4ced-b5cc-8381134020b7
 begin
-	sm = SampleModel("gq_1", stan_01)
-	rc = stan_sample(sm; data)
-	if success(rc)
-		df = read_samples(sm, :nesteddataframe)
+	sm = StanModel("gq_1", stan_01)
+	res = stan(sm, Sample(); data)
+	begin
+		df = DataFrame(res; nested = true)
 	end
 	df
 end
@@ -114,10 +113,10 @@ generated quantities {
 
 # ╔═╡ e98aa616-c7fa-4aa1-aca2-3329d8b9beaa
 begin
-	sm2 = SampleModel("gq_2", stan_02)
-	rc2 = stan_sample(sm2; data=(N=9, y=[1, 0, 0, 1, 0, 0, 0, 1, 1]))
-	if success(rc2)
-		df2 = read_samples(sm2, :dataframe)
+	sm2 = StanModel("gq_2", stan_02)
+	fit2 = stan(sm2, Sample(); data=(N=9, y=[1, 0, 0, 1, 0, 0, 0, 1, 1]))
+	begin
+		df2 = posterior_df(fit2)
 	end
 	df2
 end
@@ -142,10 +141,10 @@ generated quantities {
 
 # ╔═╡ 2f4f3f8b-22a3-4613-a326-a28a76ad9947
 begin
-	sm3 = SampleModel("gq_3", stan_03)
-	rc3 = stan_sample(sm3; data=(N=9, y=rand(Binomial(9, 0.6), 9)))
-	if success(rc3)
-		df3 = read_samples(sm3, :dataframe)
+	sm3 = StanModel("gq_3", stan_03)
+	fit3 = stan(sm3, Sample(); data=(N=9, y=rand(Binomial(9, 0.6), 9)))
+	begin
+		df3 = posterior_df(fit3)
 	end
 	df3
 end
@@ -173,10 +172,10 @@ generated quantities {
 
 # ╔═╡ f8c1a84b-cf87-4a25-817d-4cbc49a26c46
 begin
-	sm4 = SampleModel("gq_4", stan_04)
-	rc4 = stan_sample(sm4; data=(N=20, y=convert.(Int, rand(Bernoulli(0.6), 20))))
-	if success(rc4)
-		df4 = read_samples(sm4, :dataframe)
+	sm4 = StanModel("gq_4", stan_04)
+	fit4 = stan(sm4, Sample(); data=(N=20, y=convert.(Int, rand(Bernoulli(0.6), 20))))
+	begin
+		df4 = posterior_df(fit4)
 	end
 	df4
 end
@@ -194,9 +193,9 @@ let
 	for (i, p) in enumerate(pvalues)
 		ax = Axis(f[2, i]; title="p = $(pvalues[i])")
 		xlims!(0, 1)
-		rc = stan_sample(sm4; data=(N=20, y=convert.(Int, rand(Bernoulli(p), 20))))
-		if success(rc4)
-			df = read_samples(sm4, :dataframe)
+		res = stan(sm4, Sample(); data=(N=20, y=convert.(Int, rand(Bernoulli(p), 20))))
+		begin
+			df = posterior_df(res)
 		end
 		hist!(df.p; bins=10)
 	end

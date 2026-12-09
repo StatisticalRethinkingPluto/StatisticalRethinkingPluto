@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 20e931f5-965b-4e12-943a-164c7bfe17e6
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ fa9aa4e8-3967-4032-a5c4-bca70678045e
 begin
@@ -24,12 +24,9 @@ begin
 	using CausalInference
 
 	# Stan specific
-	using StanQuap
-	using StanSample
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 87ec8a7a-38c5-4f1b-a187-56471f61ac01
@@ -86,7 +83,7 @@ model{
 ";
 
 # ╔═╡ 37eb04f4-8a5b-4a07-8c5f-b0e55b8215cb
-md" ### Define the SampleModel, etc."
+md" ### Define the StanModel, etc."
 
 # ╔═╡ 29820723-606d-4fe3-861d-486cbd8d4921
 begin
@@ -96,14 +93,14 @@ begin
 	howell1 = filter(row -> row[:sex] == 1, howell1)
 	data = (N = size(howell1, 1), male = howell1.male, weight = howell1.weight,
 		height = howell1.height, age = howell1.age, sex = howell1.sex)
-	m5_8s = SampleModel("m5.8s", stan5_8)
-	rc5_8s = stan_sample(m5_8s; data)
-	success(rc5_8s) && describe(m5_8s, [Symbol("a[1]"), Symbol("a[2]"), :sigma])
+	m5_8s = StanModel("m5.8s", stan5_8)
+	fit5_8s = stan(m5_8s, Sample(); data)
+	fit_summary(fit5_8s, [Symbol("a[1]"), Symbol("a[2]"), :sigma])
 end
 
 # ╔═╡ c2ae9f52-ea70-45b8-9e6f-22407cda89ab
-if success(rc5_8s)
-	post5_8s = read_samples(m5_8s, :dataframe)
+begin
+	post5_8s = posterior_df(fit5_8s)
 	ms5_8s = model_summary(post5_8s, [Symbol("a.1"), Symbol("a.2"), :sigma])
 end
 
@@ -148,15 +145,15 @@ model{
 let
 	data = (N = size(milk, 1), clade_id = milk.clade_id,
     	K = milk.kcal_per_g_s, k = length(unique(milk[:, :clade_id])))
-	global m5_9s = SampleModel("m5.9", stan5_9)
-	global rc5_9s = stan_sample(m5_9s; data)
+	global m5_9s = StanModel("m5.9", stan5_9)
+	global fit5_9s = stan(m5_9s, Sample(); data)
 
-	success(rc5_9s) && describe(m5_9s, ["a[1]", "a[2]", "a[3]", "a[4]", "sigma"])
+	fit_summary(fit5_9s, ["a[1]", "a[2]", "a[3]", "a[4]", "sigma"])
 end
 
 # ╔═╡ 4a28fb97-7a9b-4e08-9c05-73809bc30ef3
-if success(rc5_9s)
-	post5_9s_df = read_samples(m5_9s, :dataframe)
+begin
+	post5_9s_df = posterior_df(fit5_9s)
 	post5_9s_df
 end
 
@@ -164,8 +161,8 @@ end
 model_summary(post5_9s_df, [Symbol("a.1"), Symbol("a.2"), Symbol("a.3"), Symbol("a.4"), :sigma])
 
 # ╔═╡ 39ca9bf6-11ec-4fe0-ae6e-4207f695e43f
-if success(rc5_9s)
-	(s1, f1) = plot_model_coef([m5_9s], 
+begin
+	(s1, f1) = plot_model_coef([fit5_9s], 
 		[Symbol("a.1"), Symbol("a.2"), Symbol("a.3"), Symbol("a.4"), :sigma]; 
 	title="Comparison of `a` coefficients for categories")
 	f1

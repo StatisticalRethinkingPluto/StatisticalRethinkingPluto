@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 76b6ce64-9f9b-48fa-8ef4-8ee1a0723bf0
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ d65dd2b2-fc58-11ea-2300-4db47ec9a789
 begin
@@ -24,12 +24,9 @@ begin
 	using CausalInference
 
 	# Stan specific
-	using StanQuap
-	using StanSample
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 926ef957-0e39-403f-8eb4-a7f3824e74bc
@@ -109,9 +106,9 @@ model {
 
 # ╔═╡ 77314c2b-4a4f-4093-a9b6-1705a39a1b51
 begin
-	m6_6s = SampleModel("m6.6s", stan6_6)
-	rc6_6s = stan_sample(m6_6s; data)
-	success(rc6_6s) && describe(m6_6s, [:p, :sigma])
+	m6_6s = StanModel("m6.6s", stan6_6)
+	fit6_6s = stan(m6_6s, Sample(); data)
+	fit_summary(fit6_6s, [:p, :sigma])
 end
 
 # ╔═╡ e3d37e82-f64c-4cb3-b386-a9c0ad4c6355
@@ -149,20 +146,20 @@ model {
 
 # ╔═╡ f7dc2040-d426-48f9-88a3-d5597974baaf
 begin
-	m6_7s = SampleModel("m6.7s", stan6_7)
-	rc6_7s = stan_sample(m6_7s; data)
-	success(rc6_7s) && describe(m6_7s, [:a, :bt, :bf, :sigma])
+	m6_7s = StanModel("m6.7s", stan6_7)
+	fit6_7s = stan(m6_7s, Sample(); data)
+	fit_summary(fit6_7s, [:a, :bt, :bf, :sigma])
 end
 
 # ╔═╡ fa82efa6-54a3-483e-a839-69fdfbe7f060
-if success(rc6_7s)
-	post6_7s_df = read_samples(m6_7s, :dataframe)
+begin
+	post6_7s_df = posterior_df(fit6_7s)
 	ms6_7s = model_summary(post6_7s_df, [:a, :bt, :bf, :sigma])
 end
 
 # ╔═╡ 8a89c661-d627-41fb-817c-42d0690db224
-if success(rc6_7s)
-	(s1, p1) = plot_model_coef([m6_7s], [:a, :bt, :bf, :sigma])
+begin
+	(s1, p1) = plot_model_coef([fit6_7s], [:a, :bt, :bf, :sigma])
 	p1
 end
 
@@ -198,21 +195,21 @@ model {
 
 # ╔═╡ 0b720de7-310e-433e-a97f-12835b1b6477
 begin
-	m6_8s = SampleModel("m6.8s", stan6_8)
-	rc6_8s = stan_sample(m6_8s; data)
-	success(rc6_8s) && describe(m6_8s, [:a, :bt, :bf, :sigma])
+	m6_8s = StanModel("m6.8s", stan6_8)
+	fit6_8s = stan(m6_8s, Sample(); data)
+	fit_summary(fit6_8s, [:a, :bt, :bf, :sigma])
 end
 
 # ╔═╡ b8628094-8f6b-4912-be22-0530962c30e8
-if success(rc6_8s)
-	post6_8s_df = read_samples(m6_8s, :dataframe)
+begin
+	post6_8s_df = posterior_df(fit6_8s)
 	ms6_8s = model_summary(post6_8s_df, [:a, :bt, :sigma])
 end
 
 # ╔═╡ 0ecaf376-4b49-403d-b217-512cc9c30d67
 let
-	if success(rc6_7s) && success(rc6_8s)
-		(s1, p1) = plot_model_coef([m6_7s, m6_8s], [:a, :bt, :bf, :sigma])
+	begin
+		(s1, p1) = plot_model_coef([fit6_7s, fit6_8s], [:a, :bt, :bf, :sigma])
 		p1
 	end
 end

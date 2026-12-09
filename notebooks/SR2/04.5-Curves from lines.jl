@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 47eb0509-fd58-45c9-9d39-ada8d37bb76a
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ 4ade84b6-fc0b-11ea-06ff-9517579c812c
 begin
@@ -17,13 +17,10 @@ begin
 
 	# Graphics related
 	using CairoMakie
-	
-	# Stan related
-	using StanSample, StanQuap
 
-	# Project related
-	using StatisticalRethinking: sr_datadir, scale!
-	using RegressionAndOtherStories
+	# Support functions, data and CmdstanJ
+	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingPlutoSupport: scale!   # Makie also exports a scale!
 end
 
 # ╔═╡ 48df2a12-f043-426d-b06b-ed013365df02
@@ -33,16 +30,7 @@ md" ## 4.5 - Curves from lines."
 md" ##### Set page layout for notebook."
 
 # ╔═╡ 5f30641d-2c85-4712-a853-2992071ddbbc
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(80px, 0%);
-    	padding-right: max(200px, 38%);
-	}
-</style>
-"""
+notebook_layout(left = "max(80px, 0%)", right = "max(200px, 38%)")
 
 # ╔═╡ 5433c67d-6294-4984-9490-04e4a0edeb7a
 md" #### Julia code snippet 4.64"
@@ -91,7 +79,7 @@ model{
 md" #### Julia code snippet 4.65"
 
 # ╔═╡ 4afec1ea-fc0b-11ea-1674-b59e51b9f027
-md" ##### Define the SampleModel, etc,"
+md" ##### Define the StanModel, etc,"
 
 # ╔═╡ c0c5b9c9-9ead-4a73-a42c-cb0761e27355
 let
@@ -103,9 +91,11 @@ let
         :weight_s3 => repeat([0.0], length(howell1.weight))
     )
     init = Dict(:alpha => 140.0, :beta1 => 15.0, :beta2 => -5.0, :sigma => 10.0)
-    global q4_5s_1, m4_5s_1, _ = stan_quap("m4.5s", stan4_5; data, init)
-    global quap4_5s_1_df = sample(q4_5s_1)
-	describe(m4_5s_1, [:alpha, :beta1, :beta2, :sigma])
+    global m4_5s_1 = StanModel("m4.5s", stan4_5)
+    global q4_5s_1 = quap(m4_5s_1; data, init)
+    global quap4_5s_1_df = posterior_df(q4_5s_1)
+	fit4_5s = stan(m4_5s_1, Sample(); data, init)
+	fit_summary(fit4_5s, [:alpha, :beta1, :beta2, :sigma])
 end
 
 # ╔═╡ 67c95124-c98c-425d-b809-aaefdde83385
@@ -122,9 +112,11 @@ let
 
     )
     init = Dict(:alpha => 140.0, :beta1 => 15.0, :beta2 => -5.0, :sigma => 10.0)
-    global q4_5s_2, m4_5s_2, _ = stan_quap("m4.5s", stan4_5; data, init)
-    global quap4_5s_2_df = sample(q4_5s_2)
-	describe(m4_5s_2, [:alpha, :beta1, :beta2, :sigma])
+    global m4_5s_2 = StanModel("m4.5s", stan4_5)
+    global q4_5s_2 = quap(m4_5s_2; data, init)
+    global quap4_5s_2_df = posterior_df(q4_5s_2)
+	fit4_5s = stan(m4_5s_2, Sample(); data, init)
+	fit_summary(fit4_5s, [:alpha, :beta1, :beta2, :sigma])
 end
 
 # ╔═╡ 017a4e0a-cee7-4425-b321-363e02a7ee09
@@ -140,9 +132,11 @@ let
         :weight_s3 => howell1.weight_s3
     )
     init = Dict(:alpha => 140.0, :beta1 => 15.0, :beta2 => -5.0, :sigma => 10.0)
-    global q4_5s_3, m4_5s_3, _ = stan_quap("m4.5s", stan4_5; data, init)
-    global quap4_5s_3_df = sample(q4_5s_3)
-	describe(m4_5s_3, [:alpha, :beta1, :beta2, :beta3, :sigma])
+    global m4_5s_3 = StanModel("m4.5s", stan4_5)
+    global q4_5s_3 = quap(m4_5s_3; data, init)
+    global quap4_5s_3_df = posterior_df(q4_5s_3)
+	fit4_5s = stan(m4_5s_3, Sample(); data, init)
+	fit_summary(fit4_5s, [:alpha, :beta1, :beta2, :beta3, :sigma])
 end
 
 # ╔═╡ 4b0c03f2-fc0b-11ea-262d-a517e75a5b6b
@@ -325,10 +319,10 @@ model {
 
 # ╔═╡ 6773c9dc-2bcb-44bc-b261-5bf638bddc80
 begin
-	m4_7s = SampleModel("m4.7s", stan4_7)
+	m4_7s = StanModel("m4.7s", stan4_7)
 	data1 = Dict(:n => size(B, 1), :k => size(B, 2), :doy => df.doy, :B => B)
 	init1 = Dict(:mu => ones(17) * 100, :sigma => 20.0)
-	rc4_7s = stan_sample(m4_7s; data=data1)
+	fit4_7s = stan(m4_7s, Sample(); data=data1)
 end;
 
 # ╔═╡ e3371838-b97f-4b9d-8fe5-e48539658487
@@ -339,10 +333,8 @@ end
 
 # ╔═╡ 508af79e-4933-49e8-aaa4-060ba70ae495
 begin
-	if success(rc4_7s)
-		post4_7s_df = read_samples(m4_7s, :dataframe)
-		model_summary(post4_7s_df, names(post4_7s_df))
-	end
+	post4_7s_df = posterior_df(fit4_7s)
+	model_summary(post4_7s_df, names(post4_7s_df))
 end
 
 # ╔═╡ d50b4ff5-f472-48aa-8dd7-27d14930bcae

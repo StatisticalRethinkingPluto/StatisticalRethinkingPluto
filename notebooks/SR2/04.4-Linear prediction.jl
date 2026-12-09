@@ -8,21 +8,16 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 9dbace63-a018-4d16-96e2-c9a8ce35c14f
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ ba53534c-c088-4b75-a220-36c09b375978
 begin
 	# Graphics specific
 	using CairoMakie
     using LaTeXStrings
-	
-	# Stan specific
-	using StanSample
-	using StanQuap
 
-	# Project support packages
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	# Support functions, data and CmdstanJ
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 4e70810c-ff28-41f3-a8e5-44ba1856f58c
@@ -32,16 +27,7 @@ md" ## Chapter 4.4 Linear predictions"
 md" ##### Set page layout for notebooks."
 
 # ╔═╡ a6d75e53-c7d7-4888-a46b-87b3f0321ec7
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(80px, 0%);
-    	padding-right: max(200px, 38%);
-	}
-</style>
-"""
+notebook_layout(left = "max(80px, 0%)", right = "max(200px, 38%)")
 
 
 # ╔═╡ 2f5c0721-d7ee-4073-a026-2d8febf0f400
@@ -115,7 +101,7 @@ model {
 stan4_3b = "
 parameters {
  real alpha;                       // Intercept
- real beta;                        // Slope (regression coefficients)
+ real<lower=0> beta;               // Slope (regression coefficients)
 }
 
 model {
@@ -131,12 +117,16 @@ md" ##### Compute quadratic approximations."
 # ╠═╡ show_logs = false
 begin
     init = Dict(:alpha => 170.0, :beta => 2.0)
-    q4_3as, m4_3as, map4_3as = stan_quap("m4.4as", stan4_3a; init)
-    quap4_3as_df = sample(q4_3as)
-	post4_3as_df = read_samples(m4_3as, :dataframe)
-    q4_3bs, m4_3bs, map4_3bs = stan_quap("m4.3bs", stan4_3b; init)
-    quap4_3bs_df = sample(q4_3bs)
-	post4_3bs_df = read_samples(m4_3bs, :dataframe)
+    m4_3as = StanModel("m4.4as", stan4_3a)
+    q4_3as = quap(m4_3as; init)
+    map4_3as = q4_3as.optimize
+    quap4_3as_df = posterior_df(q4_3as)
+	post4_3as_df = posterior_df(stan(m4_3as, Sample(); init))
+    m4_3bs = StanModel("m4.3bs", stan4_3b)
+    q4_3bs = quap(m4_3bs; init)
+    map4_3bs = q4_3bs.optimize
+    quap4_3bs_df = posterior_df(q4_3bs)
+	post4_3bs_df = posterior_df(stan(m4_3bs, Sample(); init))
 end;
 
 # ╔═╡ d1794441-ecd9-46c7-930e-c9249506746b
@@ -164,7 +154,7 @@ md" ###### Stan estimate for model stan4_34"
 model_summary(post4_3bs_df, [:alpha, :beta])
 
 # ╔═╡ 7fb1a1a1-7b74-43dd-8c1b-bd8af4a5ec43
-md" ###### Output of StanOptimize.jl (4 chains)"
+md" ###### Optimize result behind the quadratic approximation"
 
 # ╔═╡ d96e4240-d65f-4e4e-9632-4573d0edfeb3
 map4_3as
@@ -225,8 +215,8 @@ model {
 
 # ╔═╡ c0d81a89-2f17-40c7-b17f-8d3e2b82161d
 begin
-    q4_3cs, sm, om = stan_quap("m4.3cs", stan4_3c; init)
-    quap4_3cs_df = sample(q4_3cs)
+    q4_3cs = quap("m4.3cs", stan4_3c; init)
+    quap4_3cs_df = posterior_df(q4_3cs)
     model_summary(quap4_3cs_df, [:alpha, :log_beta])
 end
 

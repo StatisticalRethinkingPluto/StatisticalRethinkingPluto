@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 9c410a0d-30dd-4b46-b7cb-8892df94fb14
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ d65dd2b2-fc58-11ea-2300-4db47ec9a789
 begin
@@ -26,12 +26,9 @@ begin
 	using CausalInference
 
 	# Stan specific
-	using StanQuap
-	using StanSample
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 645d4df3-af64-489b-b2b0-e710d8917680
@@ -87,26 +84,26 @@ model {
 ";
 
 # ╔═╡ 5f478a40-3e55-4f49-9d90-6de96aeaf92d
-md" ##### Define the SampleModel, etc."
+md" ##### Define the StanModel, etc."
 
 # ╔═╡ cb3c4aea-7b3b-4c93-b807-b4393d7d0b4c
 begin
-	m5_5_drafts = SampleModel("m5.5.draft", stan_5_5_draft);
+	m5_5_drafts = StanModel("m5.5.draft", stan_5_5_draft);
 	m5_5_data = Dict("N" => size(df, 1), "NC" => df.neocortex_perc_s,
 		"K" => df.kcal_per_g_s);
-	rc5_5_drafts = stan_sample(m5_5_drafts, data=m5_5_data)
-	success(rc5_5_drafts) && describe(rc5_5_drafts, [:a, :bN, :sigma])
+	fit5_5_drafts = stan(m5_5_drafts, Sample(); data=m5_5_data)
+	fit_summary(fit5_5_drafts, [:a, :bN, :sigma])
 end
 
 # ╔═╡ a23527fb-8e69-48e4-934b-df9d01dbbc0a
-if success(rc5_5_drafts)
-	post5_5_drafts_df = read_samples(m5_5_drafts, :dataframe)
+begin
+	post5_5_drafts_df = posterior_df(fit5_5_drafts)
 	model_summary(post5_5_drafts_df, [:a, :bN, :sigma])
 end
 
 # ╔═╡ eb13b755-0024-45fc-ab03-3e05c2a2b3b7
 let
-	if success(rc5_5_drafts)
+	begin
 		f = Figure(;size=default_figure_resolution)
 		ax = Axis(f[1, 1]; title="m5.5.drafts: a ~ Normal(0, 1), bN ~ Normal(0, 1)")
 		x = -2:0.01:2
@@ -152,14 +149,14 @@ md" #### Julia code snippet 5.36"
 let
 	data = Dict("N" => size(df, 1), "NC" => df[!, :neocortex_perc_s],
 		"K" => df[!, :kcal_per_g_s]);
-	global m5_5_1s = SampleModel("m5.5.1", stan5_5_1);
-	global rc5_5_1s = stan_sample(m5_5_1s; data)
-	success(rc5_5_1s) && describe(m5_5_1s, [:a, :bN, :sigma])
+	global m5_5_1s = StanModel("m5.5.1", stan5_5_1);
+	global fit5_5_1s = stan(m5_5_1s, Sample(); data)
+	fit_summary(fit5_5_1s, [:a, :bN, :sigma])
 end
 
 # ╔═╡ 51abae98-54ba-49f8-8da1-1952f31353e8
 begin
-	post5_5_1s_df = read_samples(m5_5_1s, :dataframe)
+	post5_5_1s_df = posterior_df(fit5_5_1s)
 	ms5_5_1s = model_summary(post5_5_1s_df, [:a, :bN, :sigma])
 end
 
@@ -188,19 +185,19 @@ model {
 ";
 
 # ╔═╡ cdbc2c0d-6b74-4765-9ce2-58e4b44adc27
-md" #### Define the SampleModel, etc."
+md" #### Define the StanModel, etc."
 
 # ╔═╡ bd37996e-4843-42e0-9c5f-6425ecb0f0cd
 let
 	data = Dict("N" => size(df, 1), "LM" => df[!, :lmass_s],
 		"K" => df[!, :kcal_per_g_s]);
-	global m5_5_2s = SampleModel("m5.5.2", stan5_5_2);
-	global rc5_5_2s = stan_sample(m5_5_2s; data);
+	global m5_5_2s = StanModel("m5.5.2", stan5_5_2);
+	global fit5_5_2s = stan(m5_5_2s, Sample(); data);
 end;
 
 # ╔═╡ 2fe175d3-f3f1-45f3-8640-87a40456189d
 begin
-	post5_5_2s_df = read_samples(m5_5_2s, :dataframe)
+	post5_5_2s_df = posterior_df(fit5_5_2s)
 	ms5_5_2s = model_summary(post5_5_2s_df, [:a, :bLM, :sigma])
 end
 
@@ -218,7 +215,7 @@ let
 	m, l, u = estimparam(res)
 	band!(x_range, l, u; color=(:grey, 0.3))
 	scatter!(df.neocortex_perc_s, df.kcal_per_g_s)
-	lines!(x_range, ms5_5_1s[:a, :mean] .+ ms5_5_1s[:bN, :mean] .* x_range)
+	lines!(x_range, summary_value(ms5_5_1s, :a, :mean) .+ summary_value(ms5_5_1s, :bN, :mean) .* x_range)
 	ax = Axis(f[1, 2];  xlabel="log body mass (std)", ylabel="kcal per g (std)",
 		title= "Kcal_per_g vs. log body mass" * "\nshowing predicted and hpd range")
 	res = link(post5_5_2s_df, (r, x) -> r.a + r.bLM * x, x_range)
@@ -226,7 +223,7 @@ let
 	m, l, u = estimparam(res)
 	band!(x_range, l, u; color=(:grey, 0.3))
 	scatter!(df.lmass_s, df.kcal_per_g_s)	
-	lines!(x_range, ms5_5_2s[:a, :mean] .+ ms5_5_2s[:bLM, :mean] .* x_range)
+	lines!(x_range, summary_value(ms5_5_2s, :a, :mean) .+ summary_value(ms5_5_2s, :bLM, :mean) .* x_range)
 	f
 end
 
@@ -261,8 +258,8 @@ model {
 begin
 	data = (N = size(df, 1), M = df[!, :lmass_s],
 		K = df[!, :kcal_per_g_s], NC = df[!, :neocortex_perc_s]);
-	m5_5s = SampleModel("m5.5", stan5_5)
-	rc5_5s = stan_sample(m5_5s; data)
+	m5_5s = StanModel("m5.5", stan5_5)
+	fit5_5s = stan(m5_5s, Sample(); data)
 end;
 
 # ╔═╡ b2db3a78-f3b1-40b0-bc98-dad2ee78891d
@@ -291,8 +288,8 @@ model {
 
 # ╔═╡ b36663a4-58b8-4f53-a681-143843889bae
 begin
-	m5_6s = SampleModel("m5.6", stan5_6);
-	rc5_6s = stan_sample(m5_6s; data)
+	m5_6s = StanModel("m5.6", stan5_6);
+	fit5_6s = stan(m5_6s, Sample(); data)
 end;
 
 # ╔═╡ accb23e4-70a9-4ac6-973e-7eac2a68853c
@@ -324,16 +321,16 @@ model {
 
 # ╔═╡ c003aa52-8aea-4e17-a7f7-5dd38edcad81
 begin
-	m5_7s = SampleModel("m5.7", stan5_7)
-	rc5_7s = stan_sample(m5_7s; data)
+	m5_7s = StanModel("m5.7", stan5_7)
+	fit5_7s = stan(m5_7s, Sample(); data)
 end;
 
 # ╔═╡ 55db7c46-81fa-4eb2-8dbb-37f7ab789e96
 md" #### Julia code snippet 5.39"
 
 # ╔═╡ 73fc9756-9b86-4983-8a42-a2c34e6e5358
-if success(rc5_5s) && success(rc5_6s) && success(rc5_7s)
-	(s1, p1) = plot_model_coef([m5_5s, m5_6s, m5_7s], [:a, :bN, :bM];
+begin
+	(s1, p1) = plot_model_coef([fit5_5s, fit5_6s, fit5_7s], [:a, :bN, :bM];
 		title="Masked relationships: bN & bM Normal estimates")
 	p1
 end
@@ -368,7 +365,7 @@ md" #### Julia code snippet 5.40"
 let
 	x_range = -3:0.1:3
 	title = "Partial model: Kcal_per_g_s vs. neocortex_perc_s" * "\n89% predicted and mean range"
-	global post5_5s_df = read_samples(m5_5s, :dataframe)
+	global post5_5s_df = posterior_df(fit5_5s)
 
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1]; title, xlabel="neocortex_perc", ylabel="kcal_per_g")
@@ -381,7 +378,7 @@ let
 
 	x_range = -2:0.1:2
 	title = "Partial model: Kcal_per_g_s vs. lmass_s" * "\n89% predicted and mean range"
-	global post5_6s_df = read_samples(m5_6s, :dataframe)
+	global post5_6s_df = posterior_df(fit5_6s)
 
 	ax = Axis(f[1, 2]; title, xlabel="lmass_s", ylabel="kcal_per_g_s")
 	scatter!(df.lmass_s, df.kcal_per_g_s)
@@ -393,7 +390,7 @@ let
 
 	x_range = -2:0.1:2
 	title = "Full model: Kcal_per_g_s vs. neocortex_perc_s" * "\n89% predicted and mean range"
-	global post5_7s_df = read_samples(m5_7s, :dataframe)
+	global post5_7s_df = posterior_df(fit5_7s)
 
 	ax = Axis(f[2, 1]; title, xlabel="neocortex_perc_s", ylabel="kcal_per_g_s")
 	scatter!(df.neocortex_perc_s, df.kcal_per_g_s)
@@ -468,9 +465,9 @@ let
 	  "M" => sim_data_df[:, :M_s],
 	  "NC" => sim_data_df[:, :NC_s] 
 	);
-	global m5_7_As = SampleModel("m5.7_A", stan5_7_A);
-	global rc5_7_As = stan_sample(m5_7_As, data=m5_7_A_data);
-	success(rc5_7_As) && describe(m5_7_As, [:a, :bN, :bM, :sigma, :aNC, :bMNC, :sigma_NC])
+	global m5_7_As = StanModel("m5.7_A", stan5_7_A);
+	global fit5_7_As = stan(m5_7_As, Sample(); data=m5_7_A_data);
+	fit_summary(fit5_7_As, [:a, :bN, :bM, :sigma, :aNC, :bMNC, :sigma_NC])
 end
 
 # ╔═╡ c9463bd4-2b53-46ca-a3b4-e9d0c3b67bee
@@ -486,7 +483,7 @@ md" #### Julia code snippet 5.41"
 md" #### Julia code snippet 5.42"
 
 # ╔═╡ c704513f-2d7f-4d9d-ae02-470d582891a4
-post5_7_As_df = read_samples(m5_7_As, :dataframe)
+post5_7_As_df = posterior_df(fit5_7_As)
 
 # ╔═╡ 1a7d8513-84c8-4b17-ace7-8efd5a6422a5
 m_sim, d_sim = simulate(post5_7_As_df, [:aNC, :bMNC, :sigma_NC], a_seq, [:bM, :sigma]);

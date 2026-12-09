@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 76b6ce64-9f9b-48fa-8ef4-8ee1a0723bf0
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ d65dd2b2-fc58-11ea-2300-4db47ec9a789
 begin
@@ -23,11 +23,9 @@ begin
 	using CausalInference
 
 	# Stan specific
-	using StanSample
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 645d4df3-af64-489b-b2b0-e710d8917680
@@ -97,32 +95,32 @@ model {
 
 # ╔═╡ 0c2f165e-a03d-4533-907b-c0a456ac6351
 begin
-	m6_0s = SampleModel("m6.0s", stan6_0)
+	m6_0s = StanModel("m6.0s", stan6_0)
 	m_6_0_data = Dict(
 	  :nw => selected_df.nw_s,
 	  :tw => selected_df.tw_s,
 	  :N => size(selected_df, 1)
 	)
-	rc6_0s = stan_sample(m6_0s, data=m_6_0_data)
-	success(rc6_0s) && describe(m6_0s, [:a, :aS, :sigma])
+	fit6_0s = stan(m6_0s, Sample(); data=m_6_0_data)
+	fit_summary(fit6_0s, [:a, :aS, :sigma])
 end
 
 # ╔═╡ c9f5c0d4-7381-413d-ac3b-d53fcd718204
-if success(rc6_0s)
-	post6_0s_df = read_samples(m6_0s, :dataframe)
+begin
+	post6_0s_df = posterior_df(fit6_0s)
 	ms6_0s = model_summary(post6_0s_df,  [:a, :aS, :sigma])
 end
 
 # ╔═╡ 9663a596-fa19-4b32-8186-acffcd722695
 let
-	if success(rc6_0s)
+	begin
 		x = -2.0:0.01:3.0
 		f = Figure(;size=default_figure_resolution)
 		ax = Axis(f[1, 1]; xlabel="newsworthiness", ylabel="trustworthiness",
 			title="Science distortion (selection distortion)")
 		sel = scatter!(selected_df[:, :nw], selected_df[:, :tw], color=:blue)
 		uns = scatter!(unselected_df[:, :nw], unselected_df[:, :tw], color=:lightgrey)
-		lines!(x, ms6_0s[:a, :mean] .+ ms6_0s[:aS, :mean] .* x)
+		lines!(x, summary_value(ms6_0s, :a, :mean) .+ summary_value(ms6_0s, :aS, :mean) .* x)
 	
 		Legend(f[1, 2], [sel, uns], ["Selected", "Unselected"])
 		
@@ -134,7 +132,7 @@ end
 
 
 # ╔═╡ d1e551e0-075f-464b-a1ee-20db753e89c3
-if success(rc6_0s)
+begin
 	x_range = -2.0:0.01:3.0
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1]; xlabel="newsworthiness", ylabel="trustworthiness",
@@ -147,7 +145,7 @@ if success(rc6_0s)
 
 	sel = scatter!(selected_df[:, :nw], selected_df[:, :tw], color=:blue)
 	uns = scatter!(unselected_df[:, :nw], unselected_df[:, :tw], color=:lightgrey)
-	lines!(x_range, ms6_0s[:a, :mean] .+ ms6_0s[:aS, :mean] .* x_range)
+	lines!(x_range, summary_value(ms6_0s, :a, :mean) .+ summary_value(ms6_0s, :aS, :mean) .* x_range)
 	f
 end
 
@@ -195,23 +193,23 @@ model {
 
 # ╔═╡ 41932d73-b9a3-4932-827c-2693d8a8f1f2
 begin
-	m6_1s = SampleModel("m6.1s", stan6_1)
+	m6_1s = StanModel("m6.1s", stan6_1)
 	m_6_1_data = Dict(
 	  :H => df2[:, :height],
 	  :LL => df2[:, :leg_left],
 	  :LR => df2[:, :leg_right],
 	  :N => size(df2, 1)
 	)
-	rc6_1s = stan_sample(m6_1s, data=m_6_1_data)
-	success(rc6_1s) && describe(m6_1s, [:a, :bL, :bR, :sigma])
+	fit6_1s = stan(m6_1s, Sample(); data=m_6_1_data)
+	fit_summary(fit6_1s, [:a, :bL, :bR, :sigma])
 end
 
 # ╔═╡ 20afccf4-f9e1-4682-b81d-bbb28bedb239
 md" #### Julia code snippet 6.04"
 
 # ╔═╡ 2ae79c69-95a0-4863-ac08-e7b858b6ecb7
-if success(rc6_1s)
-	(s0, p0) = plot_model_coef([m6_1s], [:a, :bL, :bR, :sigma];
+begin
+	(s0, p0) = plot_model_coef([fit6_1s], [:a, :bL, :bR, :sigma];
 		title="Multicollinearity between bL and bR")
 	p0
 end
@@ -220,8 +218,8 @@ end
 s0
 
 # ╔═╡ 69941224-7440-4673-98db-19a75b63dab7
-if success(rc6_1s)
-	post6_1s_df = read_samples(m6_1s, :dataframe)
+begin
+	post6_1s_df = posterior_df(fit6_1s)
 	ms6_1s = model_summary(post6_1s_df, [:a, :bL, :bR, :sigma])
 end
 
@@ -230,7 +228,7 @@ md" #### Julia code snippets 6.05 and 6.06"
 
 # ╔═╡ def404fb-e927-4d1b-b7a4-207315dd1913
 let
-	if success(rc6_1s)
+	begin
 	
 		# Fit a linear regression
 		m = lm(@formula(bL ~ bR), post6_1s_df)
@@ -277,14 +275,14 @@ model {
 
 # ╔═╡ 7b4b5dac-4192-493f-9373-3339ceb50b76
 begin
-	m6_2s = SampleModel("m6.2s", stan6_2)
+	m6_2s = StanModel("m6.2s", stan6_2)
 	m_6_2_data = Dict(
 	  :H => df2[:, :height],
 	  :LL => df2[:, :leg_left],
 	  :N => size(df2, 1)
 	)
-	rc6_2s = stan_sample(m6_2s, data=m_6_2_data)
-	success(rc6_2s) && describe(m6_2s, [:a, :bL, :sigma])
+	fit6_2s = stan(m6_2s, Sample(); data=m_6_2_data)
+	fit_summary(fit6_2s, [:a, :bL, :sigma])
 end
 
 # ╔═╡ b2d0baff-68bd-4a73-bf55-7e5d3dd8e497
@@ -356,18 +354,18 @@ model {
 
 # ╔═╡ 1d6c5de6-b5ef-442d-b724-24eca9cf5d84
 begin
-	m6_3s = SampleModel("m6.3s", stan6_3)
+	m6_3s = StanModel("m6.3s", stan6_3)
 	m6_3_data = Dict(:N => size(df5, 1), :K => df5.K, :L => df5.L, :F => df5.F)
-	rc6_3s = stan_sample(m6_3s, data=m6_3_data)
-	success(rc6_2s) && describe(m6_3s, [:a, :bF, :sigma])
+	fit6_3s = stan(m6_3s, Sample(); data=m6_3_data)
+	fit_summary(fit6_3s, [:a, :bF, :sigma])
 end
 
 # ╔═╡ b7c81f74-c86a-4209-bbc1-e2e415fbdef3
 begin
-	m6_4s = SampleModel("m6.4s", stan6_4)
+	m6_4s = StanModel("m6.4s", stan6_4)
 	m6_4_data = Dict(:N => size(df5, 1), :K => df5.K, :L => df5.L, :F => df5.F)
-	rc6_4s = stan_sample(m6_4s, data=m6_4_data)
-	success(rc6_4s) && describe(m6_4s, [:a, :bL, :sigma])
+	fit6_4s = stan(m6_4s, Sample(); data=m6_4_data)
+	fit_summary(fit6_4s, [:a, :bL, :sigma])
 end
 
 # ╔═╡ 2c33a5e2-fa00-4f0d-9da9-c43b22e38949
@@ -400,16 +398,16 @@ model {
 
 # ╔═╡ 55f6e10a-66e0-409d-9052-a3e706e5ab33
 begin
-	m6_5s = SampleModel("m6.5s", stan6_5)
+	m6_5s = StanModel("m6.5s", stan6_5)
 	m6_5_data = Dict(:N => size(df5, 1), :K => df5.K, :L => df5.L, :F => df5.F)
-	rc6_5s = stan_sample(m6_5s, data=m6_5_data)
-	success(rc6_5s) && describe(m6_5s, [:a, :bL, :bF, :sigma])
+	fit6_5s = stan(m6_5s, Sample(); data=m6_5_data)
+	fit_summary(fit6_5s, [:a, :bL, :bF, :sigma])
 end
 
 # ╔═╡ 4ede6b7c-b3c1-4c8f-9fa5-fe003f68199e
 let
-	if success(rc6_5s)
-		(s0, p0) = plot_model_coef([m6_5s], [:a, :bL, :bF, :sigma];
+	begin
+		(s0, p0) = plot_model_coef([fit6_5s], [:a, :bL, :bF, :sigma];
 			title="Multicollinearity between bL and bF")
 		p0
 	end

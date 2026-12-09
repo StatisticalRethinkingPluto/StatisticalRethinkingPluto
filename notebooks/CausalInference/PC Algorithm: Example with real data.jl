@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 8f5be6ca-2178-4b18-9ad5-eb254a32d189
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ 374cd6e5-1179-4edd-bf4d-917bb288582a
 begin
@@ -16,8 +16,7 @@ begin
 	using CausalInference
 	using CairoMakie
 	using GraphViz
-	using StanSample
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 94e13475-839a-4034-b7ce-5562eef89b97

@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ d48cf630-ca08-4f24-9aab-abeefae8e527
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ ba53534c-c088-4b75-a220-36c09b375978
 begin
@@ -20,8 +20,8 @@ begin
 	# Graphics
 	using CairoMakie
     
-	# Project support functions
-	using RegressionAndOtherStories
+	# Support functions, data and CmdstanJ
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 4f6b072d-075d-4939-aae6-c7fb4bcd3ef3
@@ -31,16 +31,7 @@ md" ## Chapter 4.1 -  Why normal distributions are normal."
 md" ##### Set page layout for notebook."
 
 # ╔═╡ 20496ba3-cc57-4ea2-9862-47858cbada17
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(80px, 0%);
-    	padding-right: max(200px, 38%);
-	}
-</style>
-"""
+notebook_layout(left = "max(80px, 0%)", right = "max(200px, 38%)")
 
 # ╔═╡ ca213187-aedf-49b7-9393-607bf6a4f08e
 md" #### Julia code snippet 4.1"

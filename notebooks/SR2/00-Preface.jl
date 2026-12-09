@@ -10,9 +10,7 @@ using Pkg
 # ╔═╡ c111bf72-e608-4724-ba62-849fec752987
 
 begin
-	Pkg.activate(mktempdir())
-	Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
-	Pkg.add("GLM")
+	Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 end
 
 # ╔═╡ af7e9280-a940-45e8-a2b7-37c7eba21302
@@ -22,9 +20,8 @@ begin
     using CairoMakie
 	using Markdown
 	using InteractiveUtils
-	using StatisticalRethinking
-	import RegressionAndOtherStories.model_summary
-    using StanSample
+	# Support functions, data and CmdstanJ
+	using StatisticalRethinkingPlutoSupport
 end;
 
 # ╔═╡ 8d89b043-42d4-4724-b1b5-613bb218c435
@@ -34,16 +31,7 @@ md" ## Chapter 0 - Preface of Statistical Rethinking."
 md" ##### Set page layout for notebook."
 
 # ╔═╡ 11c5ae87-0890-4099-afc1-51c035196727
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(10px, 3%);
-    	padding-right: max(10px, 8%);
-	}
-</style>
-"""
+notebook_layout()
 
 
 # ╔═╡ d00abc27-537d-4e8d-8fc5-c7f6c7fb3710
@@ -158,14 +146,14 @@ model {
 # ╔═╡ d54e4bb7-6370-4d3a-ac0c-62d78bb60744
 begin
 	data = (N = length(cars.speed), speed = cars.speed, dist = cars.dist)
-	m0_0s = SampleModel("m0_0s", stan0_0)
-	rc0_0s= stan_sample(m0_0s; data)
-	success(rc0_0s) && describe(m0_0s, [:a, :b, :sigma])
+	m0_0s = StanModel("m0_0s", stan0_0)
+	fit0_0s = stan(m0_0s, Sample(); data)
+	fit_summary(fit0_0s, [:a, :b, :sigma])
 end
 
 # ╔═╡ 83a35831-4097-44d6-bb0a-a2e969683a6a
-if success(rc0_0s)
-	post0_0s = read_samples(m0_0s, :dataframe)
+begin
+	post0_0s = posterior_df(fit0_0s)
 	ms0_0s = model_summary(post0_0s, [:a, :b, :sigma])
 end
 
@@ -210,15 +198,16 @@ let
 		end
 	end
 	x = LinRange(4, 25, 100)
+	median_a, median_b = ms0_0s[1:2, :median]    # rows a, b
 	title = "Regression line of distance on speed\nStan (red), GLM (darkblue)\nand sample regression lines (grey)"
 	ax = Axis(fig[1, 2]; title, xlabel, ylabel)
 	for i in 1:100
 		lines!(x, post0_0s.a[i] .+ post0_0s.b[i] .* x; color=:lightgrey)
 	end
-	stan = lines!(x, ms0_0s[:a, :median] .+ ms0_0s[:b, :median] .* x; color=:darkred)
+	stan = lines!(x, median_a .+ median_b .* x; color=:darkred)
 	glm = lines!(x, coef(cars_lm)[1] .+ coef(cars_lm)[2] .* x; color=:darkblue)
 	scatter!(cars.speed, cars.dist)
-	text!("Stan: dist = $(ms0_0s[:a, :median]) + $(ms0_0s[:b, :median]) * speed"; position=(5, 100))
+	text!("Stan: dist = $(round(median_a; digits=1)) + $(round(median_b; digits=1)) * speed"; position=(5, 100))
 	text!("GLM: dist = $(round(coef(cars_lm)[1]; digits=1)) + $(round(coef(cars_lm)[2]; digits=1)) * speed"; position=(5, 105))
 	fig
 end

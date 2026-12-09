@@ -8,14 +8,12 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ a280f7d2-6cda-4a71-92e5-8d2c8d0d31ef
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ 3626cf55-ee2b-4363-95ee-75f2444a1542
 begin
 	using CairoMakie
-	using StanSample
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 4a6f12f9-3b83-42b5-9fed-0296a5a603c6
@@ -55,11 +53,11 @@ model {
 begin
 	Random.seed!(123)
 	data = (n=2, y=[-1, 1])
-	m9_2s = SampleModel("m9.2s", stan9_2)
-	rc = stan_sample(m9_2s; data)
-	if success(rc)
-		sdf = read_summary(m9_2s)
-		post9_2s_df = read_samples(m9_2s, :dataframe)
+	m9_2s = StanModel("m9.2s", stan9_2)
+	res = stan(m9_2s, Sample(); data)
+	begin
+		sdf = fit_summary(res)
+		post9_2s_df = posterior_df(res)
 	end
 end
 
@@ -73,7 +71,7 @@ sdf
 plot_chains(post9_2s_df, [:alpha])
 
 # ╔═╡ 90ae205a-a73b-4725-b4fd-b490c5cb01b9
-trankplot(post9_2s_df, "alpha"; n_eff=sdf[sdf.parameters .== :alpha, :ess][1])
+trankplot(post9_2s_df, "alpha"; n_eff=sdf[sdf.name .== "alpha", :ESS_bulk][1])
 
 # ╔═╡ db7bede1-41d7-4e62-baf2-6449b3cbd45e
 stan9_3 = "
@@ -96,11 +94,11 @@ model {
 # ╔═╡ ba6d8640-b472-4ab3-8700-c80fdd59d82b
 begin
 	Random.seed!(123)
-	m9_3s = SampleModel("m9.3s", stan9_3)
-	rc9_3s = stan_sample(m9_3s; data)
-	if success(rc9_3s)
-		sdf9_3s = read_summary(m9_3s)
-		post9_3s_df = read_samples(m9_3s, :dataframe)
+	m9_3s = StanModel("m9.3s", stan9_3)
+	fit9_3s = stan(m9_3s, Sample(); data)
+	begin
+		sdf9_3s = fit_summary(fit9_3s)
+		post9_3s_df = posterior_df(fit9_3s)
 	end
 end
 
@@ -114,7 +112,7 @@ describe(post9_3s_df[:, [:alpha, :sigma]])
 plot_chains(post9_3s_df, [:alpha, :sigma])
 
 # ╔═╡ 2e06ce86-9431-4d94-94f5-eedca0d7b4b5
-trankplot(post9_3s_df, "alpha"; n_eff=sdf9_3s[sdf9_3s.parameters .== :alpha, :ess][1])
+trankplot(post9_3s_df, "alpha"; n_eff=sdf9_3s[sdf9_3s.name .== "alpha", :ESS_bulk][1])
 
 # ╔═╡ 9eab4cb7-a30a-440c-a86a-7938df599285
 stan9_4 = "
@@ -139,11 +137,11 @@ model {
 # ╔═╡ d75515b0-de24-4874-8edf-df2a86f24536
 begin
 	data9_4s = (n = 100, y = rand(Normal(0, 1), 100))
-	m9_4s = SampleModel("m9.4s", stan9_4)
-	rc9_4s = stan_sample(m9_4s; data=data9_4s)
-	if success(rc9_4s)
-		sdf9_4s = read_summary(m9_4s)
-		post9_4s_df = read_samples(m9_4s, :dataframe)
+	m9_4s = StanModel("m9.4s", stan9_4)
+	fit9_4s = stan(m9_4s, Sample(); data=data9_4s)
+	begin
+		sdf9_4s = fit_summary(fit9_4s)
+		post9_4s_df = posterior_df(fit9_4s)
 	end
 end
 
@@ -157,10 +155,10 @@ describe(post9_4s_df[:, [:alpha, :beta, :sigma]])
 plot_chains(post9_4s_df, [:alpha, :beta, :sigma])
 
 # ╔═╡ 2dda23d9-d1b5-428e-b2e6-30692624d537
-trankplot(post9_4s_df, "alpha"; n_eff=sdf9_4s[sdf9_4s.parameters .== :alpha, :ess][1])
+trankplot(post9_4s_df, "alpha"; n_eff=sdf9_4s[sdf9_4s.name .== "alpha", :ESS_bulk][1])
 
 # ╔═╡ 3206f276-877c-4f87-961b-3e7f22f351c9
-trankplot(post9_4s_df, "beta"; n_eff=sdf9_4s[sdf9_4s.parameters .== :alpha, :ess][1])
+trankplot(post9_4s_df, "beta"; n_eff=sdf9_4s[sdf9_4s.name .== "beta", :ESS_bulk][1])
 
 # ╔═╡ 46ab44f5-26ae-4b2c-865e-0f0860e52a17
 stan9_5 = "
@@ -185,11 +183,11 @@ model {
 # ╔═╡ b9abe548-82fd-4e6e-aede-a91d19ce04d3
 begin
 	# Re-use data from m9_4s
-	m9_5s = SampleModel("m9.5s", stan9_5)
-	rc9_5s = stan_sample(m9_5s; data=data9_4s)
-	if success(rc9_5s)
-		sdf9_5s = read_summary(m9_5s)
-		post9_5s_df = read_samples(m9_5s, :dataframe)
+	m9_5s = StanModel("m9.5s", stan9_5)
+	fit9_5s = stan(m9_5s, Sample(); data=data9_4s)
+	begin
+		sdf9_5s = fit_summary(fit9_5s)
+		post9_5s_df = posterior_df(fit9_5s)
 	end
 end
 
@@ -203,7 +201,7 @@ describe(post9_5s_df[:, [:alpha, :beta, :sigma]])
 plot_chains(post9_5s_df, [:alpha, :beta, :sigma])
 
 # ╔═╡ e4b85093-d7ca-4323-959a-0a4e12769a65
-trankplot(post9_5s_df, "alpha"; n_eff=sdf9_5s[sdf9_5s.parameters .== :alpha, :ess][1])
+trankplot(post9_5s_df, "alpha"; n_eff=sdf9_5s[sdf9_5s.name .== "alpha", :ESS_bulk][1])
 
 # ╔═╡ Cell order:
 # ╟─4a6f12f9-3b83-42b5-9fed-0296a5a603c6

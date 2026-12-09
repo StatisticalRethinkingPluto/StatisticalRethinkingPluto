@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 2ca8f4be-10d4-44bb-81e8-98c57775acc3
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ 10249d26-e2b5-4ce5-a87d-4a703e9f3b45
 begin
@@ -21,9 +21,8 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# Project support  packages
-	using StatisticalRethinking: sr_datadir
-	using RegressionAndOtherStories
+	# Support functions, data and CmdstanJ
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 5faf3ad5-cadf-44ec-813e-49a7a0ece7ef
@@ -33,16 +32,7 @@ md" ## Chapter 3 - Sampling the Imaginary."
 md"##### Set page layout for notebook."
 
 # ╔═╡ c604d45b-fe0d-4d5b-94d8-4e2ccd5ed3c6
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(80px, 0%);
-    	padding-right: max(200px, 18%);
-	}
-</style>
-"""
+notebook_layout(left = "max(80px, 0%)", right = "max(200px, 18%)")
 
 # ╔═╡ af5ab988-2bf4-4733-b798-1ef6358491ba
 Pkg.instantiate()

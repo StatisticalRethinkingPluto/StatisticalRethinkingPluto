@@ -21,26 +21,18 @@ using Pkg
 
 # ╔═╡ 506a5f88-cc84-46d0-82f6-5e45477b6c75
 begin
-	Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+	Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 	Pkg.instantiate()
 end
 
 # ╔═╡ 2c86b8e9-62a9-4657-be3b-ca51b12a0160
 begin
-	# General packages (StatisticalRethinking re-exports Distributions)
-	using StatisticalRethinking
-
 	# Graphics related
 	using PlutoUI
 	using CairoMakie
 
-	# Specific for SR2StanPluto
-	using StanSample
-	using StanQuap
-	using StanPathfinder
-
-	# Provides model_summary and default_figure_resolution
-	using RegressionAndOtherStories
+	# Support functions, data and CmdstanJ
+	using StatisticalRethinkingPlutoSupport
 end;
 
 # ╔═╡ f700b150-8382-44af-893e-1cbd7d97610d
@@ -50,16 +42,7 @@ md" ## Chapter 2 - Small Worlds and Large World."
 md" ##### Set page layout for notebook."
 
 # ╔═╡ bda8c10f-eef0-4f0a-a8ee-219792ac4b34
-html"""
-<style>
-	main {
-		margin: 0 auto;
-		max-width: 3500px;
-    	padding-left: max(80px, 0%);
-    	padding-right: max(200px, 18%);
-	}
-</style>
-"""
+notebook_layout(left = "max(80px, 0%)", right = "max(200px, 18%)")
 
 # ╔═╡ 4fdc6ba2-f1fb-4525-87c8-0aa5800fa4b5
 md" ### 2.1 The garden of forking data."
@@ -274,21 +257,21 @@ model {
 
 # ╔═╡ 8e0e6cae-838c-473d-a222-6f6eac13d989
 begin
-    m2_1s = SampleModel("m2_1s", m2_1)
-    rc2_1s = stan_sample(m2_1s; data = (W=6, L=3))
-	success(rc2_1s) && describe(m2_1s, [:p, :p_tilde])
+    m2_1s = StanModel("m2_1s", m2_1)
+    fit2_1s = stan(m2_1s, Sample(); data = (W=6, L=3))
+	fit_summary(fit2_1s, [:p, :p_tilde])
 end
 
 # ╔═╡ 451c3c98-255c-4623-b0fa-19917f5573f7
-if success(rc2_1s)
-    post2_1s = read_samples(m2_1s, :nesteddataframe)
+begin
+    post2_1s = DataFrame(fit2_1s; nested = true)
 	ms2_1s = model_summary(post2_1s, [:p])
 end
 
 # ╔═╡ 16dfa2a7-be8f-46ea-964d-0b2b0697c1e5
 begin
-	qm, sm, om = stan_quap("m2_1s", m2_1; data = (W=6, L=3, P=10, p_tilde=0.1:0.1:1), init = (p = 0.5,))
-	om.optim |> display
+	qm = quap(m2_1s; data = (W=6, L=3, P=10, p_tilde=0.1:0.1:1), init = (p = 0.5,))
+	qm.optimize |> display
 	qm
 end
 
@@ -303,13 +286,8 @@ md" Quadratic approximation using Stan's pathfinder variational method"
 
 # ╔═╡ f63325a6-96a1-4d03-803e-f65a7f8f7624
 let
-	global pm = PathfinderModel("m2_1p", m2_1)
-	rc = stan_pathfinder(pm; data = (W=6, L=3))
-	
-	if all(success.(rc))
-		global df_variational = StanSample.convert_a3d(read_pathfinder(pm)..., Val(:dataframe))
-	    create_pathfinder_profile_df(pm)
-	end
+	pf = stan(m2_1s, Pathfinder(); data = (W=6, L=3))
+	global df_variational = posterior_df(pf)
 end
 
 # ╔═╡ ebda8b2d-e4f2-4c6f-88a5-abc2bcc4b38c
@@ -335,32 +313,32 @@ let
 	f = Figure(;size = default_figure_resolution)
 	ax = Axis(f[1, 1]; title="W=6. L=3")
     W = 6; L = 3
-	qm, sm, om = stan_quap("m2_1s", m2_1; data = (W=6, L=3), init = (p = 0.5,))
+	qm = quap(m2_1s; data = (W=6, L=3), init = (p = 0.5,))
     b = Beta(W+1, L+1)
     lines!(x, pdf.(b, x))
-	lines!(x, pdf.(qm.distr, x))
+	lines!(x, pdf.(distr(qm), x))
 	
 	ax = Axis(f[1, 2]; title="W=12. L=6")
     W = 12; L = 6
-	qm, sm, om = stan_quap("m2_1s", m2_1; data = (W=12, L=6), init = (p = 0.5,))
+	qm = quap(m2_1s; data = (W=12, L=6), init = (p = 0.5,))
     b = Beta(W+1, L+1)
     lines!(x, pdf.(b, x))
-	lines!(x, pdf.(qm.distr, x))
+	lines!(x, pdf.(distr(qm), x))
 	
 	ax = Axis(f[1, 3]; title="W=24. L=12")
-	qm, sm, om = stan_quap("m2_1s", m2_1; data = (W=24, L=12), init = (p = 0.5,))
+	qm = quap(m2_1s; data = (W=24, L=12), init = (p = 0.5,))
 	W = 24; L = 12
     b = Beta(W+1, L+1)
     lines!(x, pdf.(b, x))
-	lines!(x, pdf.(qm.distr, x))
+	lines!(x, pdf.(distr(qm), x))
 	f
 end
 
 # ╔═╡ cb3102a3-dbfa-4bbd-96cb-b4c680154df4
 let
 	W = 6; L = 3
-	qm, sm, om = stan_quap("m2_1s", m2_1; data = (W=6, L=3), init = (p = 0.5,))
-	√qm.vcov
+	qm = quap(m2_1s; data = (W=6, L=3), init = (p = 0.5,))
+	√qm.vcov[1, 1]
 end
 
 # ╔═╡ ae452813-f237-4568-aea6-82f3723622b5

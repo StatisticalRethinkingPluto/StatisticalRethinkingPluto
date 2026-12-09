@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 433031b8-424d-429e-9b5c-5d1c4faeea67
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ f115095c-2762-44d1-882e-e3ee1f02640b
 begin
@@ -25,12 +25,9 @@ begin
 
 	# Stan specific
 	using SplitApplyCombine
-	using StanSample
-	using StanQuap
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir, create_observation_matrix
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 969d4bb6-0a0b-4540-b125-90be7b5779a7
@@ -121,14 +118,14 @@ model {
 
 # ╔═╡ f186df35-4abb-4ba7-acbd-000156a9f1ba
 let
-	global m7_1s = SampleModel("m7.1s", stan7_1)
-	global rc7_1s = stan_sample(m7_1s; data)
-	success(rc7_1s) && describe(m7_1s, [:a, :bA, :log_sigma])
+	global m7_1s = StanModel("m7.1s", stan7_1)
+	global fit7_1s = stan(m7_1s, Sample(); data)
+	fit_summary(fit7_1s, [:a, :bA, :log_sigma])
 end
 
 # ╔═╡ 58c4a78b-5024-41d0-aff9-4b1245cf64e2
-if success(rc7_1s)
-	post7_1s_df = read_samples(m7_1s, :dataframe)
+begin
+	post7_1s_df = posterior_df(fit7_1s)
 	ms7_1s = model_summary(post7_1s_df, [:a, :bA, :log_sigma])
 end
 
@@ -136,7 +133,7 @@ end
 m7_1_ols = lm(@formula(brain_s ~ 1 + mass_s), df)
 
 # ╔═╡ e07bf075-394c-4e96-a509-e2bf0ec9e29e
-m7_1_fit = fit(Normal, ms7_1s["a", "mean"] .+ ms7_1s["bA", "mean"] .* df.mass_s)
+m7_1_fit = fit(Normal, summary_value(ms7_1s, "a", "mean") .+ summary_value(ms7_1s, "bA", "mean") .* df.mass_s)
 
 # ╔═╡ 9a196854-d7e3-4a99-8a7a-31b4cb24b011
 describe(post7_1s_df)
@@ -170,14 +167,14 @@ model {
 
 # ╔═╡ 526277b4-d89f-4f29-bc3e-427802a3fbc6
 begin
-	m7_1as = SampleModel("m7.1as", stan7_1a)
-	rc7_1as = stan_sample(m7_1as; data)
-	success(rc7_1as) && describe(m7_1as, [:a, :bA, :log_sigma])
+	m7_1as = StanModel("m7.1as", stan7_1a)
+	fit7_1as = stan(m7_1as, Sample(); data)
+	fit_summary(fit7_1as, [:a, :bA, :log_sigma])
 end
 
 # ╔═╡ 5fbaa60b-0164-402f-bea7-69f3e0450dc5
-if success(rc7_1as)
-	post7_1as_df = read_samples(m7_1as, :dataframe)
+begin
+	post7_1as_df = posterior_df(fit7_1as)
 	ms7_1as_df = model_summary(post7_1as_df, [:a, :bA, :log_sigma])
 end
 
@@ -211,21 +208,21 @@ model{
 # ╔═╡ 5ffd89a9-577d-4da7-b074-71f3125e7441
 let
 	data = (N = size(df, 1), brain = df.brain_s, mass = df.mass_s)
-	global m7_1bs = SampleModel("m7.1bs", stan7_1b)
-	global rc7_1bs = stan_sample(m7_1bs; data)
-	success(rc7_1bs) && describe(m7_1bs, [:a, :bA, :log_sigma])
+	global m7_1bs = StanModel("m7.1bs", stan7_1b)
+	global fit7_1bs = stan(m7_1bs, Sample(); data)
+	fit_summary(fit7_1bs, [:a, :bA, :log_sigma])
 end
 
 # ╔═╡ d6471315-72f3-400a-ac3b-ab5149e0f685
-if success(rc7_1bs)
-	post7_1bs_df = read_samples(m7_1bs, :dataframe)
+begin
+	post7_1bs_df = posterior_df(fit7_1bs)
 	ms7_1bs = model_summary(post7_1bs_df, [:a, :bA, :log_sigma])
 end
 
 # ╔═╡ 6bb25243-e9ec-4678-9174-0a876c8bfc9f
 let
 	x_s = -1.3:0.1:1.7
-	y_s = ms7_1bs[:a, :mean] .+ ms7_1bs[:bA, :mean] .* x_s
+	y_s = summary_value(ms7_1bs, :a, :mean) .+ summary_value(ms7_1bs, :bA, :mean) .* x_s
 	f = Figure(;size=default_figure_resolution)
 	ax = Axis(f[1, 1])
 	scatter!(df.mass_s, df.brain_s)
@@ -263,7 +260,7 @@ md" #### Julia code snippet 7.6"
 
 # ╔═╡ 788c5fc3-9073-467b-9173-067dd105de92
 let
-	preds = [ms7_1bs[:a, :mean] .+ ms7_1bs[:bA, :mean] .* x for x in df.mass_s]
+	preds = [summary_value(ms7_1bs, :a, :mean) .+ summary_value(ms7_1bs, :bA, :mean) .* x for x in df.mass_s]
 	r2_is_bad(preds, df)
 end
 
@@ -326,9 +323,9 @@ let
 			mass_steps[j, :] = [mass_step_range[j]^i for i in 1:k]
 		end
 		data = (N = N, K=k, L=l, brain = df.brain_s, mass = mass, mass_steps=mass_steps)
-		sm = SampleModel("m7_2", stan7_2)
-		rc = stan_sample(sm; data)
-		global ndf = read_samples(sm, :nesteddataframe)
+		sm = StanModel("m7_2", stan7_2)
+		res = stan(sm, Sample(); data)
+		global ndf = DataFrame(res; nested = true)
 		#dft = DataFrame(m=df.mass_s, b = mean(ndf.mu), u=mean(ndf.mu) .+ std(ndf.mu), 
 		#	l=mean(ndf.mu) .- std(ndf.mu))
 		#sort!(dft, :m)

@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 76b6ce64-9f9b-48fa-8ef4-8ee1a0723bf0
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ d65dd2b2-fc58-11ea-2300-4db47ec9a789
 begin
@@ -23,11 +23,9 @@ begin
 	using CausalInference
 
 	# Stan specific
-	using StanSample
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir, sim_happiness
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 926ef957-0e39-403f-8eb4-a7f3824e74bc
@@ -157,9 +155,9 @@ model {
 
 # ╔═╡ 82a171d2-f5d8-4936-a254-74e29959327b
 let
-	global m6_13s = SampleModel("m6.13s", stan6_13)
-	global rc6_13s = stan_sample(m6_13s; data)
-	success(rc6_13s) && describe(m6_13s, [:a, :b_AC, :b_CB, :b_CY, :b_XY, :sigma])
+	global m6_13s = StanModel("m6.13s", stan6_13)
+	global fit6_13s = stan(m6_13s, Sample(); data)
+	fit_summary(fit6_13s, [:a, :b_AC, :b_CB, :b_CY, :b_XY, :sigma])
 end
 
 # ╔═╡ ae286aa2-b770-4e3b-9f69-e8e75dcd2918
@@ -189,9 +187,9 @@ model {
 
 # ╔═╡ 3d855cfe-c7bd-4ae8-ae13-cda1fac9760b
 let
-	global m6_14s = SampleModel("m6.14s", stan6_14)
-	global rc6_14s = stan_sample(m6_14s; data)
-	success(rc6_14s) && describe(m6_14s, [:a, :b_AC, :b_CY, :b_XY, :sigma])
+	global m6_14s = StanModel("m6.14s", stan6_14)
+	global fit6_14s = stan(m6_14s, Sample(); data)
+	fit_summary(fit6_14s, [:a, :b_AC, :b_CY, :b_XY, :sigma])
 end
 
 # ╔═╡ 3c9ed8da-0d99-44e0-b0ef-e5d6e908ebe9
@@ -221,15 +219,15 @@ model {
 
 # ╔═╡ 2bbb7326-cd2a-4c40-a78f-38518ccae033
 let
-	global m6_15s = SampleModel("m6.15s", stan6_15)
-	global rc6_15s = stan_sample(m6_15s; data)
-	success(rc6_15s) && describe(m6_15s, [:a, :b_AC, :b_XY, :sigma])
+	global m6_15s = StanModel("m6.15s", stan6_15)
+	global fit6_15s = stan(m6_15s, Sample(); data)
+	fit_summary(fit6_15s, [:a, :b_AC, :b_XY, :sigma])
 end
 
 # ╔═╡ dc7163a3-2ebf-415c-bb94-a2a35f6b68ce
 let
-	if success(rc6_13s) && success(rc6_14s) && success(rc6_15s)
-		(s1, p1) = plot_model_coef([m6_13s, m6_14s, m6_15s], [:a, :b_AC, :b_CY, :b_CB, :b_XY, :sigma])
+	begin
+		(s1, p1) = plot_model_coef([fit6_13s, fit6_14s, fit6_15s], [:a, :b_AC, :b_CY, :b_CB, :b_XY, :sigma])
 		p1
 	end
 end
@@ -347,9 +345,9 @@ model {
 # ╔═╡ 2313f571-0bc1-4f5d-ab1b-c22184545333
 let
 	global data2 = (N=nrow(df2), S=df2.S_s, W=df2.W_s, D=df2.D_s, A=df2.A_s, M=df2.M_s)
-	global m6_16s = SampleModel("m6.16s", stan6_16)
-	global rc6_16s = stan_sample(m6_16s; data=data2)
-	success(rc6_16s) && describe(m6_16s, [:a, :b_SW, :b_SM, :b_SA, :b_AM, :b_MD,
+	global m6_16s = StanModel("m6.16s", stan6_16)
+	global fit6_16s = stan(m6_16s, Sample(); data=data2)
+	fit_summary(fit6_16s, [:a, :b_SW, :b_SM, :b_SA, :b_AM, :b_MD,
 		:b_AD, :b_WD, :sigma])
 end
 
@@ -377,9 +375,9 @@ model {
 
 # ╔═╡ 23b900e8-b26a-4cd6-8c72-78e4a05c37aa
 let
-	global m6_17s = SampleModel("m6.17s", stan6_17)
-	global rc6_17s = stan_sample(m6_17s; data=data2)
-	success(rc6_17s) && describe(m6_17s, [:a, :b_SW, :b_WD, :sigma])
+	global m6_17s = StanModel("m6.17s", stan6_17)
+	global fit6_17s = stan(m6_17s, Sample(); data=data2)
+	fit_summary(fit6_17s, [:a, :b_SW, :b_WD, :sigma])
 end
 
 # ╔═╡ 04a27360-d31b-4a15-b688-e3c5e6692fd3
@@ -408,15 +406,15 @@ model {
 
 # ╔═╡ eced8349-3a74-487d-9acc-1b468a939dce
 let
-	global m6_18s = SampleModel("m6.18s", stan6_18)
-	global rc6_18s = stan_sample(m6_18s; data=data2)
-	success(rc6_18s) && describe(m6_18s, [:a, :b_MD, :b_AD, :b_WD, :sigma])
+	global m6_18s = StanModel("m6.18s", stan6_18)
+	global fit6_18s = stan(m6_18s, Sample(); data=data2)
+	fit_summary(fit6_18s, [:a, :b_MD, :b_AD, :b_WD, :sigma])
 end
 
 # ╔═╡ 5b83ca88-dd93-48d9-96d9-2b53e667065b
 let
-	if success(rc6_16s) && success(rc6_17s) && success(rc6_17s)
-		(s1, p1) = plot_model_coef([m6_16s, m6_17s, m6_18s], [:a, :b_SW, :b_SM, :b_SA, 
+	begin
+		(s1, p1) = plot_model_coef([fit6_16s, fit6_17s, fit6_18s], [:a, :b_SW, :b_SM, :b_SA, 
 			:b_AM, :b_MD, :b_AD, :b_WD, :sigma])
 		p1
 	end
@@ -424,8 +422,8 @@ end
 
 # ╔═╡ 775596cc-8d09-4b67-9cc6-8e7a366845c3
 let
-	if success(rc6_17s) && success(rc6_17s)
-		(s1, p1) = plot_model_coef([m6_17s, m6_18s], [:a, :b_SW, :b_SM, :b_SA, 
+	begin
+		(s1, p1) = plot_model_coef([fit6_17s, fit6_18s], [:a, :b_SW, :b_SM, :b_SA, 
 			:b_AM, :b_MD, :b_AD, :b_WD, :sigma])
 		p1
 	end

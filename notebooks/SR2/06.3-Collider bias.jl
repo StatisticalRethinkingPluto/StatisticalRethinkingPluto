@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 76b6ce64-9f9b-48fa-8ef4-8ee1a0723bf0
-Pkg.activate(expanduser("~/.julia/dev/SR2StanPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
 
 # ╔═╡ d65dd2b2-fc58-11ea-2300-4db47ec9a789
 begin
@@ -23,12 +23,9 @@ begin
 	using CausalInference
 
 	# Stan specific
-	using StanQuap
-	using StanSample
 	
 	# Project support libraries
-	using StatisticalRethinking: sr_datadir, sim_happiness
-	using RegressionAndOtherStories
+	using StatisticalRethinkingPlutoSupport
 end
 
 # ╔═╡ 926ef957-0e39-403f-8eb4-a7f3824e74bc
@@ -141,24 +138,23 @@ model {
 
 # ╔═╡ c3178101-b081-4866-bc72-8c09dc068ee0
 let
-	global m6_9s = SampleModel("m6.9s", stan6_9)
+	global m6_9s = StanModel("m6.9s", stan6_9)
 	data = Dict(:N => nrow(df2), :k => 2, :happiness => df2.happiness, 
 		:A => df2.A, :mid => df2.mid)
-	global rc6_9s = stan_sample(m6_9s; data)
-	success(rc6_9s) && describe(m6_9s, [Symbol("a[1]"), Symbol("a[2]"), :bA, :sigma])
+	global fit6_9s = stan(m6_9s, Sample(); data)
+	fit_summary(fit6_9s, [Symbol("a[1]"), Symbol("a[2]"), :bA, :sigma])
 end
 
 # ╔═╡ 825ba6f9-69a5-4df1-9526-6f966091419a
-if success(rc6_9s)
-	post6_9s_df = read_samples(m6_9s, :dataframe)
+begin
+	post6_9s_df = posterior_df(fit6_9s)
 	rename!(post6_9s_df, Symbol("a.1") => :a_1, Symbol("a.2") => :a_2)
 	ms6_9s = model_summary(post6_9s_df, [:a_1, :a_2, :bA, :sigma])
 end
 
 # ╔═╡ 436a2bac-ce0d-4b08-9e9c-cdb657dc35a6
 let
-	st6_9s_df = read_samples(m6_9s)
-	m = matrix(st6_9s_df, :a)
+	m = stan_variable(fit6_9s, :a)     # draws × 2
 	size(m)
 end
 
@@ -189,11 +185,11 @@ model {
 
 # ╔═╡ a1e3ce01-506e-4d12-a683-d137e59296a6
 let
-	global m6_10s = SampleModel("m6.10s", stan6_10)
+	global m6_10s = StanModel("m6.10s", stan6_10)
 	data = Dict(:N => nrow(df2), :k => 2, :happiness => df2.happiness, 
 		:A => df2.A, :mid => df2.mid)
-	global rc6_10s = stan_sample(m6_10s; data)
-	success(rc6_10s) && describe(m6_10s, [:a, :bA, :sigma])
+	global fit6_10s = stan(m6_10s, Sample(); data)
+	fit_summary(fit6_10s, [:a, :bA, :sigma])
 end
 
 # ╔═╡ c09c597f-6644-4994-9ccf-894dbcb1a36c
@@ -243,15 +239,15 @@ model {
 
 # ╔═╡ e84d9b61-c59a-47ff-82a2-1bb76618778b
 let
-	global m6_11s = SampleModel("m6.11s", stan6_11)
+	global m6_11s = StanModel("m6.11s", stan6_11)
 	data = Dict(:N => nrow(df3), :P => df3.P, :G => df3.G, :C => df3.C)
-	global rc6_11s = stan_sample(m6_11s; data)
-	success(rc6_11s) && describe(m6_11s, [:a, :b_PC, :b_GC, :sigma])
+	global fit6_11s = stan(m6_11s, Sample(); data)
+	fit_summary(fit6_11s, [:a, :b_PC, :b_GC, :sigma])
 end
 
 # ╔═╡ 6b3389b4-5c98-462e-8293-6866623f848b
-if success(rc6_11s)
-	post6_11s_df = read_samples(m6_11s, :dataframe)
+begin
+	post6_11s_df = posterior_df(fit6_11s)
 	ms6_11s_df = model_summary(post6_11s_df, [:a, :b_PC, :b_GC, :sigma])
 end
 
@@ -319,10 +315,10 @@ model {
 
 # ╔═╡ 06e202d7-29f2-4d3e-ab50-53e968f551e3
 let
-	global m6_12s = SampleModel("m6.12s", stan6_12)
+	global m6_12s = StanModel("m6.12s", stan6_12)
 	data = Dict(:N => nrow(df3), :P => df3.P, :G => df3.G, :C => df3.C, :U => df3.U)
-	global rc6_12s = stan_sample(m6_12s; data)
-	success(rc6_12s) && describe(m6_12s, [:a, :b_PC, :b_GC, :b_U, :sigma])
+	global fit6_12s = stan(m6_12s, Sample(); data)
+	fit_summary(fit6_12s, [:a, :b_PC, :b_GC, :b_U, :sigma])
 end
 
 # ╔═╡ Cell order:
