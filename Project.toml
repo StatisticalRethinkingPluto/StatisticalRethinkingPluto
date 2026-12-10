@@ -48,4 +48,5 @@ CmdStanJ = {path = "../CmdStanJ"}
 StatisticalRethinkingPlutoSupport = {path = "../StatisticalRethinkingPlutoSupport"}
 
 [compat]
+ParetoSmoothedImportanceSampling = "1.7.2"
 julia = "1.11"
