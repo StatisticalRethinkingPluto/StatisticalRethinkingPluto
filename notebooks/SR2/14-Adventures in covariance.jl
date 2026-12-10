@@ -653,14 +653,9 @@ md" #### Julia code snippet 14.29"
 md" `Q` is an instrument for the influence of `E` on `W`, if it is associated with `E`, and if it is independent of `W` once the arrow from `E` to `W` is removed."
 
 # ╔═╡ c344abfb-d129-469a-90bd-99edfcda85df
-let
-	vars = [:Q, :E, :U, :W]
-	dag(edges) = SimpleDiGraph(Edge.([(findfirst(==(x), vars), findfirst(==(y), vars)) for (x, y) in edges]))
-	independent(g, x, y) = CausalInference.dsep(g, findfirst(==(x), vars), findfirst(==(y), vars), Int[])
-
-	dagIV = dag([:Q => :E, :U => :E, :U => :W, :E => :W])
-	without_EW = dag([:Q => :E, :U => :E, :U => :W])
-	[v => !independent(dagIV, v, :E) && independent(without_EW, v, :W) for v in [:Q, :U]]
+begin
+	dagIV = DAG("dag{ Q -> E <- U -> W <- E }")
+	instrumental_variables(dagIV, :E, :W)
 end
 
 # ╔═╡ 368aba75-d589-42f5-a4f0-e792b2a5aa21

@@ -111,7 +111,7 @@ md" #####  Conditioning on `B` will in fact open that path:"
 backdoor_criterion(d1, :X, :Y, [:A, :B])
 
 # ╔═╡ 902ae3ab-ba7c-452d-9dc7-b74f391ef20a
-md" ##### To close the second path, we can't condition on `U` as it is not observed. We can close the path by conditioning on either `B` or `C`:"
+md" ##### To close the second path, we can't condition on `U` as it is not observed. We can close the path by conditioning on either `A` or `C`:"
 
 # ╔═╡ 1d96f28e-2d9e-4647-a11d-c86e7f355b11
 backdoor_criterion(d1, :X, :Y, [:A])
@@ -124,6 +124,23 @@ md" ##### Note that conditioning on `C` will keep both paths closed:"
 
 # ╔═╡ b01ad9c6-d374-4bf1-a48b-55c7101d1fdd
 backdoor_criterion(d1, :X, :Y, [:C, :B])
+
+# ╔═╡ d40b8820-c9e8-4fdb-8347-16be95e8e3d3
+md" #### Julia code snippet 6.29"
+
+# ╔═╡ 31126ef1-62a1-4a1d-b467-b5ec7a53dc09
+md" `adjustment_sets()` finds the minimal sets to condition on, as R's `adjustmentSets()` does. `U` isn't observed, so it can't be in them:"
+
+# ╔═╡ db6b8423-ae03-4b20-b5ce-3af6ad38bd6f
+begin
+	dag_6_1 = DAG("dag {
+		U [unobserved]
+		X -> Y
+		X <- U <- A -> C -> Y
+		U -> B <- C
+	}")
+	adjustment_sets(dag_6_1, :X, :Y)
+end
 
 # ╔═╡ b828eb4a-46c3-470e-a543-f388fab5a75e
 stan6_13 = "
@@ -287,7 +304,7 @@ md" ##### There are:"
 all_paths(d2, :W, :D)
 
 # ╔═╡ 14dc15e3-cf16-483f-9bda-cb262447c544
-md" ##### Looking at the left (FCI generated) graph we can verify there are 4 paths, all open:"
+md" ##### Looking at the left (generational) graph we can verify that 3 of these 4 paths are open. `W <- S -> M <- A -> D` is already closed by the collider `M`:"
 
 # ╔═╡ ebd6f148-be54-4064-98cc-8e6a72d2f12a
 md" ##### We need to make sure all 4 paths are closed."
@@ -312,6 +329,26 @@ md" ##### Conditioning on both [`A`, `M`] also closes all backdoor paths:"
 
 # ╔═╡ ec34ac4b-3c8b-4908-bf7e-bc656b68f1af
 backdoor_criterion(d2, :W, :D, [:A, :M])
+
+# ╔═╡ 816f178b-c361-41b7-8eea-2ef80649e54e
+md" #### Julia code snippet 6.30"
+
+# ╔═╡ f96a6a8e-df18-43bc-a07a-5ed4936a7c0e
+begin
+	dag_6_2 = DAG("dag {
+		A -> D
+		A -> M -> D
+		A <- S -> M
+		S -> W -> D
+	}")
+	adjustment_sets(dag_6_2, :W, :D)
+end
+
+# ╔═╡ 9be16736-00b4-451c-98b5-9fcd2617094d
+md" #### Julia code snippet 6.31"
+
+# ╔═╡ 56dad683-fc2f-4072-81aa-212505dc3733
+implied_independencies(dag_6_2)
 
 # ╔═╡ 969844e9-eb1c-41f5-83eb-44eef227bd2e
 stan6_16 = "
@@ -454,6 +491,9 @@ end
 # ╠═d27fd2b9-69cb-4d6b-a5e7-8b6429b37813
 # ╟─8b88c86d-c679-4e91-aeca-f957ce112bbb
 # ╠═b01ad9c6-d374-4bf1-a48b-55c7101d1fdd
+# ╟─d40b8820-c9e8-4fdb-8347-16be95e8e3d3
+# ╟─31126ef1-62a1-4a1d-b467-b5ec7a53dc09
+# ╠═db6b8423-ae03-4b20-b5ce-3af6ad38bd6f
 # ╠═b828eb4a-46c3-470e-a543-f388fab5a75e
 # ╠═82a171d2-f5d8-4936-a254-74e29959327b
 # ╠═ae286aa2-b770-4e3b-9f69-e8e75dcd2918
@@ -479,6 +519,10 @@ end
 # ╠═4dcc411e-1a43-474f-bb03-0887df06d7e6
 # ╟─ea59fb9f-6252-43a2-933b-576a69d3ccd6
 # ╠═ec34ac4b-3c8b-4908-bf7e-bc656b68f1af
+# ╟─816f178b-c361-41b7-8eea-2ef80649e54e
+# ╠═f96a6a8e-df18-43bc-a07a-5ed4936a7c0e
+# ╟─9be16736-00b4-451c-98b5-9fcd2617094d
+# ╠═56dad683-fc2f-4072-81aa-212505dc3733
 # ╠═969844e9-eb1c-41f5-83eb-44eef227bd2e
 # ╠═2313f571-0bc1-4f5d-ab1b-c22184545333
 # ╠═a47b79d1-a2b4-4dda-8889-2d776e18f2e7

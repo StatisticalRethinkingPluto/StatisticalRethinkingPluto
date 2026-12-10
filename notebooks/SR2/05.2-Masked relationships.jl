@@ -358,6 +358,30 @@ begin
 	gvplot(dag5_7_2; title_g="Assumed generational model")
 end
 
+# ╔═╡ 8a3aeeb7-0229-4cca-8047-79627c30e117
+md" #### Julia code snippet 5.44"
+
+# ╔═╡ f618905f-9096-4998-ba36-90192f0865ef
+md" All DAGs that imply the same conditional independencies, so data alone can't tell them apart:"
+
+# ╔═╡ 34b67177-e9d7-4773-911d-c0e03567fe6d
+begin
+	dag5_7 = DAG("dag{ M -> K <- N; M -> N }")
+	MElist = equivalent_dags(dag5_7)
+end
+
+# ╔═╡ cb954b0d-f47d-4086-a81a-e535360a8d3f
+let
+	f = Figure(; size=default_figure_resolution)
+	for (i, dag) in enumerate(MElist)
+		ax = Axis(f[fldmod1(i, 3)...]; aspect=DataAspect())
+		image!(ax, rotr90(create_png_image(gvplot(dag))))
+		hidedecorations!(ax)
+		hidespines!(ax)
+	end
+	f
+end
+
 # ╔═╡ 7d6b1a5d-d3a3-49c2-8553-1e0b9fcade85
 md" #### Julia code snippet 5.40"
 
@@ -591,7 +615,7 @@ end
 # ╔═╡ 72f6615c-048b-41ae-b328-58e613a05c68
 begin
 	d1_str = "DiGraph d1 {M->K; M->N; N->K;}"
-	d1 = create_fci_dag("d1", dfMN, d1_str)
+	d1 = create_pcalg_gauss_dag("d1", dfMN, d1_str)
 end;
 
 # ╔═╡ 54407529-4f09-4050-ad48-ba1861e80153
@@ -634,7 +658,7 @@ end
 # ╔═╡ 4d077bcf-8905-4025-aa06-a76700a89ce8
 begin
 	d2_str = "DiGraph d2 {M->K; N->M; N->K;}"
-	d2 = create_fci_dag("d2", dfNM, d2_str)
+	d2 = create_pcalg_gauss_dag("d2", dfNM, d2_str)
 end;
 
 # ╔═╡ f5d3877a-0217-43f7-a8b7-b4df9964d1f1
@@ -677,7 +701,7 @@ end
 # ╔═╡ aaffc288-b366-4c21-91cb-908c4e955c4b
 begin
 	d3_str = "DiGraph d1 {M->K; M->N; N->K;}"
-	d3 = create_fci_dag("d3", dfMUN, d1_str)
+	d3 = create_pcalg_gauss_dag("d3", dfMUN, d1_str)
 end;
 
 # ╔═╡ 148db2db-82d9-4180-85c3-7960b1eee242
@@ -777,6 +801,10 @@ end
 # ╠═a7b77fb2-d83e-470a-b28b-c7cc8278c3c2
 # ╠═a2fac060-6c7d-41e6-bfef-fd4a1fd296e7
 # ╠═30ceb7f3-dbf9-4c84-877c-eb96e343e1dc
+# ╟─8a3aeeb7-0229-4cca-8047-79627c30e117
+# ╟─f618905f-9096-4998-ba36-90192f0865ef
+# ╠═34b67177-e9d7-4773-911d-c0e03567fe6d
+# ╠═cb954b0d-f47d-4086-a81a-e535360a8d3f
 # ╟─7d6b1a5d-d3a3-49c2-8553-1e0b9fcade85
 # ╠═a4b88589-5b0d-442c-8658-55f2331ad242
 # ╠═4b3fbf10-cd24-426b-9759-97146d184a0a

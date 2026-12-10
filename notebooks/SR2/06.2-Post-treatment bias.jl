@@ -237,6 +237,12 @@ end
 # ╔═╡ 3ea504e0-31fe-4474-8741-db4b9e819db7
 md" ## Julia code snippet 6.19"
 
+# ╔═╡ 0a480024-f15d-4561-a7b1-b75b0dba2282
+implied_independencies(DAG("dag{ H_0 -> H_1; F -> H_1; T -> F }"))
+
+# ╔═╡ fb182c11-afa8-48ad-b9a9-acd6feca7faa
+md" The same, one by one with `dsep()`:"
+
 # ╔═╡ dbcfb526-5df1-4b62-b333-295f4c5414ce
 dsep(dag_plants_1, :f, :h0)
 
@@ -310,6 +316,8 @@ end
 # ╠═b762aab9-d3cd-4de3-aabb-5d927313e92f
 # ╠═8df4dd7d-f616-42fc-af05-8f461d76c319
 # ╟─3ea504e0-31fe-4474-8741-db4b9e819db7
+# ╠═0a480024-f15d-4561-a7b1-b75b0dba2282
+# ╟─fb182c11-afa8-48ad-b9a9-acd6feca7faa
 # ╠═dbcfb526-5df1-4b62-b333-295f4c5414ce
 # ╠═8ea6025b-dafd-40cb-be7f-90a591b65404
 # ╠═f8af2b9d-636c-41b3-8be4-b2b2320f9c8e

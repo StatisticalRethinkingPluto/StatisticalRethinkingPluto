@@ -183,7 +183,7 @@ let
     fci_oracle_dot_str = to_gv(g_oracle, d1.vars)
     fci_gauss_dot_str = to_gv(g_gauss, d1.vars)
     g1 = GraphViz.Graph(d1.g_dot_str)
-    g2 = GraphViz.Graph(d1.est_g_dot_str)
+    g2 = GraphViz.Graph(create_pcalg_gauss_dag("pc", df, g_dot_str).est_g_dot_str)
     g3 = GraphViz.Graph(fci_oracle_dot_str)
     g4 = GraphViz.Graph(fci_gauss_dot_str)
     f = Figure(;size=default_figure_resolution)

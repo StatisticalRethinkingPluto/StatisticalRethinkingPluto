@@ -403,6 +403,30 @@ md" ###### Check d-separation between M and D conditioned on A"
 # ╔═╡ 2eb20607-232f-4a28-a21d-80e5c348ee1c
 dsep(dag_2, :M, :D, [:A]; verbose=true)
 
+# ╔═╡ f040cac8-01b6-44bf-84c6-7ee5c0c23bfa
+md" #### Julia code snippet 5.8"
+
+# ╔═╡ 261beb48-6527-45c1-ae53-3ba58e24e7b7
+md" The conditional independencies a DAG implies, as R's `impliedConditionalIndependencies()` lists them:"
+
+# ╔═╡ 739dc35a-6a73-4354-9843-2572e496ed85
+begin
+	DMA_dag2 = DAG("dag{ D <- A -> M }")
+	implied_independencies(DMA_dag2)
+end
+
+# ╔═╡ c42eb023-7690-4493-91db-c0ac3ef6875f
+md" #### Julia code snippet 5.9"
+
+# ╔═╡ 58723f0a-4a12-47a8-a8ba-1cddb0cbdc40
+begin
+	DMA_dag1 = DAG("dag{ D <- A -> M -> D }")
+	implied_independencies(DMA_dag1)
+end
+
+# ╔═╡ 7f89bf97-28f4-4b18-96af-de22d7947fce
+md" `DMA_dag1` implies no conditional independencies, so the data can't rule it out."
+
 # ╔═╡ 1a100134-2c6d-46f0-8ae3-2064393da8ab
 md" #### Use WaffleHouses data"
 
@@ -995,6 +1019,12 @@ end
 # ╠═11e64b3b-1bb4-48dc-b0de-6a66f8e59ae5
 # ╟─24aa10d0-c938-4834-8cbd-689ed1ca2cbe
 # ╠═2eb20607-232f-4a28-a21d-80e5c348ee1c
+# ╟─f040cac8-01b6-44bf-84c6-7ee5c0c23bfa
+# ╟─261beb48-6527-45c1-ae53-3ba58e24e7b7
+# ╠═739dc35a-6a73-4354-9843-2572e496ed85
+# ╟─c42eb023-7690-4493-91db-c0ac3ef6875f
+# ╠═58723f0a-4a12-47a8-a8ba-1cddb0cbdc40
+# ╟─7f89bf97-28f4-4b18-96af-de22d7947fce
 # ╟─1a100134-2c6d-46f0-8ae3-2064393da8ab
 # ╠═e17691c6-655e-4275-ad64-9f9f95cd0d00
 # ╠═2f77ef28-44fd-4ca2-9fbb-c7009131b0e9
