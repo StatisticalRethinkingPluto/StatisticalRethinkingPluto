@@ -15,9 +15,6 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# Stan specific
-	using ParetoSmoothedImportanceSampling
-
 	# Project support libraries
 	using StatisticalRethinkingPlutoSupport
 end

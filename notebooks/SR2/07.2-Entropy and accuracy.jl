@@ -22,7 +22,6 @@ begin
 	using GraphViz
 
 	# Stan specific
-	using ParetoSmoothedImportanceSampling
 	using SplitApplyCombine
 	
 	# Project support libraries
@@ -287,7 +286,7 @@ lppd_res[1, :]
 md"
 !!! note
 
-	Take a look at these runs using `psisloo()` from ParetoSmoothedImportanceSampling.jl. This is explained later in chapter 7.
+	Take a look at these runs using `psisloo()` from StatisticalRethinkingPlutoSupport, which uses PSIS.jl. This is explained later in chapter 7.
 "
 
 # ╔═╡ 6466752e-754d-4ea3-b6d0-8b9a4a7936d8
@@ -482,8 +481,8 @@ devs
 # ╔═╡ 00ceebf6-64f4-4121-8c85-fc45ae3b5ad3
 begin
 	ndf = DataFrame(fit7_9s; nested = true)
-	ll = hcat(ndf.log_lik...)
-	waic(ll; log_lik="log_lik")
+	ll = hcat(ndf.log_lik...)'      # draws × N
+	waic(ll)
 end
 
 # ╔═╡ a679d81e-c4f4-41e6-8e78-dcf46f392913
