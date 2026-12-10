@@ -20,7 +20,7 @@ begin
     using CairoMakie
 	using Markdown
 	using InteractiveUtils
-	# Support functions, data and CmdstanJ
+	# Support functions, data and CmdStanJ
 	using StatisticalRethinkingPlutoSupport
 end;
 

@@ -22,7 +22,7 @@ begin
 	using MCMCChains
 	using MonteCarloMeasurements: Particles
 
-	# Support functions, data and CmdstanJ
+	# Support functions, data and CmdStanJ
 	using StatisticalRethinkingPlutoSupport
 end
 

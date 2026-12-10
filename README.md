@@ -6,11 +6,11 @@ As stated many times by the author in his [online lectures](https://www.youtube.
 
 StatisticalRethinkingPluto is a Julia project that uses Pluto notebooks for this purpose. Each notebook demonstrates Julia versions of `code snippets` and `mcmc models` contained in the R package "rethinking" associated with the book [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) (2nd edition) by Richard McElreath.
 
-The notebooks use Stan (the `cmdstan` executable) as the underlying mcmc implementation, through [CmdstanJ](https://github.com/CmdstanJ/CmdstanJ). Support functions and the "rethinking" datasets come from [StatisticalRethinkingPlutoSupport](https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport). Plots use (Cairo)Makie.jl; DAGs use CausalInference.jl and GraphViz.jl.
+The notebooks use Stan (the `cmdstan` executable) as the underlying mcmc implementation, through [CmdStanJ](https://github.com/CmdStanJ/CmdStanJ.jl). Support functions and the "rethinking" datasets come from [StatisticalRethinkingPlutoSupport](https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport). Plots use (Cairo)Makie.jl; DAGs use CausalInference.jl and GraphViz.jl.
 
 ## Usage
 
-The notebooks need a CmdStan installation (≥ 2.40). Point CmdstanJ to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`); see the CmdstanJ README for details.
+The notebooks need a CmdStan installation (≥ 2.40). Point CmdStanJ to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`); see the CmdStanJ README for details.
 
 1. Clone this project into `~/.julia/dev` and install its dependencies:
 
@@ -21,7 +21,7 @@ $ cd StatisticalRethinkingPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
 
-Until CmdstanJ and StatisticalRethinkingPlutoSupport are registered, `Project.toml` finds them through `[sources]` at `../CmdstanJ` and `../StatisticalRethinkingPlutoSupport`, so clone those next to this project as well.
+Until CmdStanJ and StatisticalRethinkingPlutoSupport are registered, `Project.toml` finds them through `[sources]` at `../CmdStanJ` and `../StatisticalRethinkingPlutoSupport`, so clone those next to this project as well.
 
 2. Start a Pluto notebook server from an environment that includes `Pluto`:
 

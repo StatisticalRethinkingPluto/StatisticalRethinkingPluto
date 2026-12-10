@@ -18,7 +18,7 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# Support functions, data and CmdstanJ
+	# Support functions, data and CmdStanJ
 	using StatisticalRethinkingPlutoSupport
 	using StatisticalRethinkingPlutoSupport: scale!   # Makie also exports a scale!
 end

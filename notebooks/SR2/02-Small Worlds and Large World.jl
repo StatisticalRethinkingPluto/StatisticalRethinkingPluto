@@ -31,7 +31,7 @@ begin
 	using PlutoUI
 	using CairoMakie
 
-	# Support functions, data and CmdstanJ
+	# Support functions, data and CmdStanJ
 	using StatisticalRethinkingPlutoSupport
 end;
 

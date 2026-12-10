@@ -21,7 +21,7 @@ begin
 	# Graphics related
 	using CairoMakie
 
-	# Support functions, data and CmdstanJ
+	# Support functions, data and CmdStanJ
 	using StatisticalRethinkingPlutoSupport
 end
 

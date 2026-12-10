@@ -16,7 +16,7 @@ begin
 	using CairoMakie
     using LaTeXStrings
 
-	# Support functions, data and CmdstanJ
+	# Support functions, data and CmdStanJ
 	using StatisticalRethinkingPlutoSupport
 end
 
