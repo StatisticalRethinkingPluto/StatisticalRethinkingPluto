@@ -47,6 +47,8 @@ The "rethinking" data files the notebooks use are stored in StatisticalRethinkin
 
 ## Notebooks
 
+All chapters of the book are now covered.
+
 * `notebooks/SR2`: chapters 0 and 2–16 of the 2nd edition of the book.
 * `notebooks/CausalInference`: PC and FCI algorithm examples using CausalInference.jl.
 * `notebooks/Explorations`: side explorations (conjugate priors, generated quantities).
