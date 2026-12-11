@@ -6,7 +6,7 @@ As stated many times by the author in his [online lectures](https://www.youtube.
 
 StatisticalRethinkingCmdStanPluto is a Julia project that uses Pluto notebooks for this purpose. Each notebook demonstrates Julia versions of `code snippets` and `mcmc models` contained in the R package "rethinking" associated with the book [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) (2nd edition) by Richard McElreath.
 
-The notebooks use Stan (the `cmdstan` executable) as the underlying mcmc implementation, through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and the "rethinking" datasets come from [StatisticalRethinkingCmdStanPlutoSupport.jl](https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingCmdStanPlutoSupport.jl). Plots use (Cairo)Makie.jl; DAGs use CausalInference.jl and GraphViz.jl.
+The notebooks use Stan (the `cmdstan` executable) as the underlying mcmc implementation, through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and the "rethinking" datasets come from [StatisticalRethinkingCmdStanPlutoSupport.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl). Plots use (Cairo)Makie.jl; DAGs use CausalInference.jl and GraphViz.jl.
 
 ## Usage
 
@@ -16,7 +16,7 @@ The notebooks need a CmdStan installation (≥ 2.40). Point CmdStan.jl to it wit
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingCmdStanPluto.jl.git StatisticalRethinkingCmdStanPluto
+$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl.git StatisticalRethinkingCmdStanPluto
 $ cd StatisticalRethinkingCmdStanPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
@@ -24,7 +24,7 @@ $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 Until StatisticalRethinkingCmdStanPlutoSupport is registered, `Project.toml` finds it through `[sources]` at `../StatisticalRethinkingCmdStanPlutoSupport`, so clone that next to this project first:
 
 ```
-$ git clone https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingCmdStanPlutoSupport.jl.git ~/.julia/dev/StatisticalRethinkingCmdStanPlutoSupport
+$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPlutoSupport.jl.git ~/.julia/dev/StatisticalRethinkingCmdStanPlutoSupport
 ```
 
 2. Start a Pluto notebook server from an environment that includes `Pluto`:

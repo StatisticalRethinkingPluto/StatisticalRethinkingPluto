@@ -9,7 +9,7 @@
 
 ```
 # Cd to where you would like to clone to
-$ git clone https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingCmdStanPluto.jl.git StatisticalRethinkingCmdStanPluto
+$ git clone https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl.git StatisticalRethinkingCmdStanPluto
 $ cd StatisticalRethinkingCmdStanPluto/notebooks
 $ julia
 ```
