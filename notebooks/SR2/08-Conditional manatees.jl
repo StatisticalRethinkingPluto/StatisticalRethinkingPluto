@@ -31,7 +31,7 @@ notebook_layout(left = "max(10px, 5%)", right = "max(10px, 30%)")
 # ╔═╡ 1771d20a-66af-488e-8855-47283aedbc64
 md"
 !!! note
-	The R snippets in this chapter use `quap()`. Here the models are written in Stan and passed to CmdStanJ's `quap()`, so the estimates can be compared with R's. Lines starting with `R:` show the values R's `rethinking` package gives.
+	The R snippets in this chapter use `quap()`. Here the models are written in Stan and passed to CmdStan.jl's `quap()`, so the estimates can be compared with R's. Lines starting with `R:` show the values R's `rethinking` package gives.
 "
 
 # ╔═╡ df676c46-f80f-47b4-aac1-853d4120c7a6

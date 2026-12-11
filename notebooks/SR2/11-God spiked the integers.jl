@@ -31,7 +31,7 @@ notebook_layout(left = "max(10px, 5%)", right = "max(10px, 30%)")
 # ╔═╡ f369cfec-ead9-4ee5-9128-4c11dbafd0d9
 md"
 !!! note
-	Where the R snippets use `ulam()`, the models here are sampled with `stan(model, Sample(); data)`. Where they use `quap()`, CmdStanJ's `quap()` is used. Lines starting with `R:` show the values R's `rethinking` package gives.
+	Where the R snippets use `ulam()`, the models here are sampled with `stan(model, Sample(); data)`. Where they use `quap()`, CmdStan.jl's `quap()` is used. Lines starting with `R:` show the values R's `rethinking` package gives.
 "
 
 # ╔═╡ b45fee16-1dea-41e0-86b8-f7fb85ae8fe2

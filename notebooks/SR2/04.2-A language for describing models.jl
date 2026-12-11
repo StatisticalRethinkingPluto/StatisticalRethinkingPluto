@@ -18,7 +18,7 @@ begin
 	# Graphics related packages
 	using CairoMakie
 
-	# Support functions, data and CmdStanJ
+	# Support functions, data and CmdStan.jl
 	using StatisticalRethinkingPlutoSupport
 end
 
@@ -62,7 +62,7 @@ or, in the second half of the book, generated using Stan by:
 # Generate a Stan model and run a simulation
 m4.32 <- ulam(flist, data=d2)
 ```
-In StatisticalRethinkingPluto, R's ulam() has been replaced by CmdStanJ's `stan(model, Sample(); data)` and is typically used much earlier on than in the book."
+In StatisticalRethinkingPluto, R's ulam() has been replaced by CmdStan.jl's `stan(model, Sample(); data)` and is typically used much earlier on than in the book."
 
 # ╔═╡ 64cef0ce-ba26-4368-9696-b3e1aca5767b
 md"
@@ -71,7 +71,7 @@ md"
 "
 
 # ╔═╡ d9e5234a-e586-402e-891f-05c88ff6d3c0
-md"CmdStanJ provides `quap(model; data, init)`, similar to the R function `quap()`: it finds the MAP with CmdStan's `optimize` method and draws from the normal approximation at that mode with CmdStan's `laplace` method.
+md"CmdStan.jl provides `quap(model; data, init)`, similar to the R function `quap()`: it finds the MAP with CmdStan's `optimize` method and draws from the normal approximation at that mode with CmdStan's `laplace` method.
 "
 
 # ╔═╡ ec0fcce1-26e1-432c-a968-ccc5ff3a6095
