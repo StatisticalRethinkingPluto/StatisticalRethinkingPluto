@@ -9,8 +9,8 @@
 
 ```
 # Cd to where you would like to clone to
-$ git clone https://github.com/goedman/StatisticalRethinkingPluto.git
-$ cd StatisticalRethinkingPluto/notebooks
+$ git clone https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingCmdStanPluto.jl.git StatisticalRethinkingCmdStanPluto
+$ cd StatisticalRethinkingCmdStanPluto/notebooks
 $ julia
 ```
 and in the Julia REPL:

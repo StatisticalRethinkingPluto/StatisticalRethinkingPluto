@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ aaea31c8-37ed-4f0f-8e3e-8e89d30ed918
-Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 
 # ╔═╡ 58ece6dd-a20f-4624-898a-40cae4b471e4
 begin
@@ -26,7 +26,7 @@ begin
 	# Stan specific
 
 	# Project support functions
-	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
 # ╔═╡ ad08dd09-222a-4071-92d4-38deebaf2e82

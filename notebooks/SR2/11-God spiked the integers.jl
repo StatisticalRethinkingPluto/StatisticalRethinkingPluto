@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 4122a87b-72f8-49bb-98a5-e82c3def045c
-Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 
 # ╔═╡ 9a14427d-fe18-4d04-8522-56ca39171c3d
 begin
@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Project support libraries
-	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
 # ╔═╡ 718da634-0ad7-4626-83ed-2e39fd18ecc7

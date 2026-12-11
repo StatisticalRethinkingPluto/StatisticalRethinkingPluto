@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 433031b8-424d-429e-9b5c-5d1c4faeea67
-Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 
 # ╔═╡ f115095c-2762-44d1-882e-e3ee1f02640b
 begin
@@ -27,7 +27,7 @@ begin
 	using SplitApplyCombine
 	
 	# Project support libraries
-	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
 # ╔═╡ 969d4bb6-0a0b-4540-b125-90be7b5779a7

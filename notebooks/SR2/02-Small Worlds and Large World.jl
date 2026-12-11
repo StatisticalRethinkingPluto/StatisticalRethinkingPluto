@@ -21,7 +21,7 @@ using Pkg
 
 # ╔═╡ 506a5f88-cc84-46d0-82f6-5e45477b6c75
 begin
-	Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
+	Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 	Pkg.instantiate()
 end
 
@@ -32,7 +32,7 @@ begin
 	using CairoMakie
 
 	# Support functions, data and CmdStan.jl
-	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingCmdStanPlutoSupport
 end;
 
 # ╔═╡ f700b150-8382-44af-893e-1cbd7d97610d

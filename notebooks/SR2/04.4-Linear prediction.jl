@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 9dbace63-a018-4d16-96e2-c9a8ce35c14f
-Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 
 # ╔═╡ ba53534c-c088-4b75-a220-36c09b375978
 begin
@@ -17,7 +17,7 @@ begin
     using LaTeXStrings
 
 	# Support functions, data and CmdStan.jl
-	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
 # ╔═╡ 4e70810c-ff28-41f3-a8e5-44ba1856f58c

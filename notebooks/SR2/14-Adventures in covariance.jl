@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 7800aeef-3171-48b7-940b-bacec2552cfb
-Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 
 # ╔═╡ babe624b-d016-4edc-ae75-791146f6b55b
 begin
@@ -19,7 +19,7 @@ begin
 	import CausalInference
 
 	# Project support libraries
-	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
 # ╔═╡ 35491dba-2e51-4c56-ab30-6d58df4184cb

@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 1af0319c-c956-40d8-a6bb-6bfef0e9959e
-Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 
 # ╔═╡ ba53534c-c088-4b75-a220-36c09b375978
 begin
@@ -19,7 +19,7 @@ begin
 	using CairoMakie
 
 	# Support functions, data and CmdStan.jl
-	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
 # ╔═╡ 6d8c3db8-1705-45d9-9368-02420ded1371
@@ -46,7 +46,7 @@ flist <- alist(
 
 # ╔═╡ 5209d2fc-9732-4e76-8669-773e353e545c
 md"The author of the book states: *If that (the statistical model) doesn't make much sense, good. ... you're holding the right textbook, since this book teaches you how to read and write these mathematical descriptions* (page 77).
-The Pluto notebooks in StatisticalRethinkingPluto are intended to allow experimenting with this learning process using [Stan](https://github.com/StanJulia) and [Julia](https://julialang.org).
+The Pluto notebooks in StatisticalRethinkingCmdStanPluto are intended to allow experimenting with this learning process using [Stan](https://github.com/StanJulia) and [Julia](https://julialang.org).
 In the R package `rethinking`, posterior values can be approximated by
  
 ```
@@ -62,12 +62,12 @@ or, in the second half of the book, generated using Stan by:
 # Generate a Stan model and run a simulation
 m4.32 <- ulam(flist, data=d2)
 ```
-In StatisticalRethinkingPluto, R's ulam() has been replaced by CmdStan.jl's `stan(model, Sample(); data)` and is typically used much earlier on than in the book."
+In StatisticalRethinkingCmdStanPluto, R's ulam() has been replaced by CmdStan.jl's `stan(model, Sample(); data)` and is typically used much earlier on than in the book."
 
 # ╔═╡ 64cef0ce-ba26-4368-9696-b3e1aca5767b
 md"
 !!! note
-	In general StatisticalRethinkingPluto relies on and shows more details (and capabilities!) of the full Stan Language than the above mentioned `alist`s in the book. In the Julia setting, if your preference is to use something closer to the `alist`s, Turing.jl is a better alternative, e.g. see [SR2TuringPluto](https://github.com/StatisticalRethinkingJulia/SR2TuringPluto.jl).
+	In general StatisticalRethinkingCmdStanPluto relies on and shows more details (and capabilities!) of the full Stan Language than the above mentioned `alist`s in the book. In the Julia setting, if your preference is to use something closer to the `alist`s, Turing.jl is a better alternative, e.g. see [SR2TuringPluto](https://github.com/StatisticalRethinkingJulia/SR2TuringPluto.jl).
 "
 
 # ╔═╡ d9e5234a-e586-402e-891f-05c88ff6d3c0

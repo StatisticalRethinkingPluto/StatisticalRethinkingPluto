@@ -10,7 +10,7 @@ using Pkg
 # ╔═╡ c111bf72-e608-4724-ba62-849fec752987
 
 begin
-	Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
+	Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 end
 
 # ╔═╡ af7e9280-a940-45e8-a2b7-37c7eba21302
@@ -21,7 +21,7 @@ begin
 	using Markdown
 	using InteractiveUtils
 	# Support functions, data and CmdStan.jl
-	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingCmdStanPlutoSupport
 end;
 
 # ╔═╡ 8d89b043-42d4-4724-b1b5-613bb218c435

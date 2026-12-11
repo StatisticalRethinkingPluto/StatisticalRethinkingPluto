@@ -8,7 +8,7 @@ using InteractiveUtils
 using Pkg
 
 # ╔═╡ 433031b8-424d-429e-9b5c-5d1c4faeea67
-Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingPluto"))
+Pkg.activate(expanduser("~/.julia/dev/StatisticalRethinkingCmdStanPluto"))
 
 # ╔═╡ f115095c-2762-44d1-882e-e3ee1f02640b
 begin
@@ -25,7 +25,7 @@ begin
 	using SplitApplyCombine
 	
 	# Project support libraries
-	using StatisticalRethinkingPlutoSupport
+	using StatisticalRethinkingCmdStanPlutoSupport
 end
 
 # ╔═╡ 969d4bb6-0a0b-4540-b125-90be7b5779a7
@@ -286,7 +286,7 @@ lppd_res[1, :]
 md"
 !!! note
 
-	Take a look at these runs using `psisloo()` from StatisticalRethinkingPlutoSupport, which uses PSIS.jl. This is explained later in chapter 7.
+	Take a look at these runs using `psisloo()` from StatisticalRethinkingCmdStanPlutoSupport, which uses PSIS.jl. This is explained later in chapter 7.
 "
 
 # ╔═╡ 6466752e-754d-4ea3-b6d0-8b9a4a7936d8
@@ -378,7 +378,7 @@ function logprob2(ndf::DataFrame, x::Matrix, obs::Vector, k)
 end
 
 # ╔═╡ ef9f93c1-6636-4882-bfa9-e3293049adb1
-# Same simulation as `sim_train_test` in StatisticalRethinkingPlutoSupport, but it also
+# Same simulation as `sim_train_test` in StatisticalRethinkingCmdStanPlutoSupport, but it also
 # returns the outcomes of the test set: (y_train, x_train, y_test, x_test).
 function sim_train_test_split(; N=20, K=5, rho=[0.15, -0.4])
     n_dim = max(1 + length(rho), K + 1)
@@ -465,7 +465,7 @@ begin
 	fit7_9s = stan(m7_9s, Sample(); data)
 	begin
 
-		# use `logprob()` from StatisticalRethinkingPlutoSupport
+		# use `logprob()` from StatisticalRethinkingCmdStanPlutoSupport
 
 		post7_9s_df = posterior_df(fit7_9s)
 		lp_train = logprob(post7_9s_df, x_train, y, data.K)
