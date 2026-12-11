@@ -53,7 +53,7 @@ All chapters of the book are now covered.
 * `notebooks/CausalInference`: PC and FCI algorithm examples using CausalInference.jl.
 * `notebooks/Explorations`: side explorations (conjugate priors, generated quantities).
 
-Definitely WIP! Any feedback is appreciated. Please open an issue if you have questions or suggestions.
+Any feedback is appreciated. Please open an issue if you have questions or suggestions.
 
 ## Testing
 
