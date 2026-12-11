@@ -21,7 +21,7 @@ $ cd StatisticalRethinkingPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
 
-Until CmdStan.jl 7 and StatisticalRethinkingPlutoSupport are registered, `Project.toml` finds them through `[sources]` at `../CmdStan` and `../StatisticalRethinkingPlutoSupport`, so clone those next to this project as well.
+Until StatisticalRethinkingPlutoSupport is registered, `Project.toml` finds it through `[sources]` at `../StatisticalRethinkingPlutoSupport`, so clone that next to this project as well.
 
 2. Start a Pluto notebook server from an environment that includes `Pluto`:
 
