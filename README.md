@@ -6,7 +6,7 @@ As stated many times by the author in his [online lectures](https://www.youtube.
 
 StatisticalRethinkingPluto is a Julia project that uses Pluto notebooks for this purpose. Each notebook demonstrates Julia versions of `code snippets` and `mcmc models` contained in the R package "rethinking" associated with the book [Statistical Rethinking](https://xcelab.net/rm/statistical-rethinking/) (2nd edition) by Richard McElreath.
 
-The notebooks use Stan (the `cmdstan` executable) as the underlying mcmc implementation, through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and the "rethinking" datasets come from [StatisticalRethinkingPlutoSupport](https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport). Plots use (Cairo)Makie.jl; DAGs use CausalInference.jl and GraphViz.jl.
+The notebooks use Stan (the `cmdstan` executable) as the underlying mcmc implementation, through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and the "rethinking" datasets come from [StatisticalRethinkingPlutoSupport.jl](https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport.jl). Plots use (Cairo)Makie.jl; DAGs use CausalInference.jl and GraphViz.jl.
 
 ## Usage
 
@@ -21,7 +21,11 @@ $ cd StatisticalRethinkingPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
 
-Until StatisticalRethinkingPlutoSupport is registered, `Project.toml` finds it through `[sources]` at `../StatisticalRethinkingPlutoSupport`, so clone that next to this project as well.
+Until StatisticalRethinkingPlutoSupport is registered, `Project.toml` finds it through `[sources]` at `../StatisticalRethinkingPlutoSupport`, so clone that next to this project first:
+
+```
+$ git clone https://github.com/StatisticalRethinkingPluto/StatisticalRethinkingPlutoSupport.jl.git ~/.julia/dev/StatisticalRethinkingPlutoSupport
+```
 
 2. Start a Pluto notebook server from an environment that includes `Pluto`:
 
